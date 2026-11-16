@@ -43,11 +43,11 @@ const FLOWER_BUILTIN = [
     'lk-orchid'            => [498, 451, 'Anggrek putih', 'Lukisan'],
     'lk-orchid-sm'         => [342, 348, 'Anggrek putih kecil', 'Lukisan'],
     'lk-spray'             => [620, 336, 'Rangkaian lukisan', 'Lukisan'],
-    // Liontin hati berisi foto SD
+    // Liontin berisi foto SD
     'locket'       => [640, 308, 'Liontin + nama', 'Liontin'],
     'locket-plain' => [600, 249, 'Liontin', 'Liontin'],
-    'locket-fatah' => [360, 366, 'Hati Fatah', 'Liontin'],
-    'locket-gege'  => [360, 363, 'Hati Gege', 'Liontin'],
+    'locket-fatah' => [360, 366, 'Liontin Fatah', 'Liontin'],
+    'locket-gege'  => [360, 363, 'Liontin Gege', 'Liontin'],
 ];
 
 /**
