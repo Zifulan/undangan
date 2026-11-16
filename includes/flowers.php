@@ -137,7 +137,15 @@ function flower_defaults(): array
             'm' => [$i('spray-b', 5, 115.1, 42.1, 180, true)],
             'd' => [$i('spray-b', 110, 101.1, 52.1, 172)],
         ],
-    ] + array_fill_keys(['pembuka', 'mempelai', 'acara', 'lokasi', 'rsvp', 'penutup'], ['m' => [], 'd' => []]);
+        'penutup' => ['m' => [flower_closing_spray()], 'd' => []],
+    ] + array_fill_keys(['pembuka', 'mempelai', 'acara', 'lokasi', 'rsvp'], ['m' => [], 'd' => []]);
+}
+
+/** Buket di bawah nama pada bagian Penutup (dulu tertanam di halaman, kini bisa diatur di editor). */
+function flower_closing_spray(): array
+{
+    return ['a' => 'spray-a', 'x' => 50, 'y' => 75, 'w' => 49.5, 'r' => 0, 'f' => false, 'z' => 'front', 's' => 'all',
+            'k' => 'names:0', 'kx' => 50, 'ke' => 'b', 'kd' => -32.4];
 }
 
 function flowers_file(): string
@@ -157,6 +165,11 @@ function flowers_all(bool $fresh = false): array
     if (is_file($file)) {
         $saved = json_decode((string) file_get_contents($file), true);
         if (is_array($saved)) {
+            // Versi 2: buket Penutup jadi item editor. Susunan lama (sebelum v2) mendapatkannya otomatis;
+            // setelah disimpan sekali, keputusan Gege (dipindah/dihapus) yang berlaku.
+            if (($saved['_v'] ?? 1) < 2 && isset($saved['penutup']['m']) && is_array($saved['penutup']['m'])) {
+                array_unshift($saved['penutup']['m'], flower_closing_spray());
+            }
             foreach (FLOWER_AREAS as $area => $hasVariants) {
                 if (!isset($saved[$area]) || !is_array($saved[$area])) {
                     continue;
@@ -213,6 +226,13 @@ function flowers_sanitize($items): ?array
 function flowers_save(string $area, ?string $variant, array $items): bool
 {
     return flowers_write(function (array $data) use ($area, $variant, $items) {
+        if (($data['_v'] ?? 1) < 2) {
+            // Pertama kali disimpan sejak v2: pastikan buket Penutup ikut tersimpan bila area itu tidak sedang disimpan.
+            if ($area !== 'penutup' && isset($data['penutup']['m']) && is_array($data['penutup']['m'])) {
+                array_unshift($data['penutup']['m'], flower_closing_spray());
+            }
+            $data['_v'] = 2;
+        }
         if (FLOWER_AREAS[$area]) {
             $data[$area] = (isset($data[$area]) && is_array($data[$area]) ? $data[$area] : []);
             $data[$area][$variant] = $items;

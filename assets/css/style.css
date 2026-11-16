@@ -1806,3 +1806,6 @@ p { margin: 0 0 1rem; }
     }
     .fx-bar { max-width: 430px; margin: 0 auto; }
 }
+
+/* Penutup: ruang untuk buket di bawah nama (buketnya kini item editor bunga) */
+.closing { padding-bottom: calc(3.75rem + 57.8 * var(--vw)); }
