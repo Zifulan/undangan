@@ -463,6 +463,7 @@ window.FLOWER_EDITOR = <?= json_encode([
 </script>
 <script src="<?= e('assets/js/flower-editor.js?v=' . filemtime(APP_ROOT . '/assets/js/flower-editor.js')) ?>" defer></script>
 <?php endif; ?>
+<script src="<?= e('assets/js/flowers-anchor.js?v=' . filemtime(APP_ROOT . '/assets/js/flowers-anchor.js')) ?>" defer></script>
 <script src="assets/js/main.js?v=16" defer></script>
 </body>
 </html>

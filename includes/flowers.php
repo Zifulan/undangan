@@ -193,6 +193,14 @@ function flowers_sanitize($items): ?array
             'z' => ($it['z'] ?? 'front') === 'back' ? 'back' : 'front',
             's' => in_array($it['s'] ?? 'all', ['open', 'closed'], true) ? $it['s'] : 'all',
         ];
+        // Jangkar (lihat assets/js/flowers-anchor.js): bunga menempel pada kartu/elemen di bawahnya.
+        if (isset($it['k']) && preg_match('/^(self|[a-z]{2,12}:\d{1,2})$/', (string) $it['k'])) {
+            $last = count($clean) - 1;
+            $clean[$last]['k']  = (string) $it['k'];
+            $clean[$last]['kx'] = $num($it['kx'] ?? 50, -300, 400);
+            $clean[$last]['ke'] = ($it['ke'] ?? 't') === 'b' ? 'b' : 't';
+            $clean[$last]['kd'] = $num($it['kd'] ?? 0, -400, 800);
+        }
     }
     return $clean;
 }
@@ -219,7 +227,8 @@ function flower_item(array $it): string
     }
     $style = sprintf('left:%s%%;top:%s%%;width:%s%%;--r:%sdeg;--f:%d', $it['x'], $it['y'], $it['w'], $it['r'], $it['f'] ? -1 : 1);
     $when = in_array($it['s'] ?? 'all', ['open', 'closed'], true) ? ' fx-s-' . $it['s'] : '';
-    return '<picture class="fx fx-' . ($it['z'] === 'back' ? 'back' : 'front') . $when . '" data-a="' . e($it['a']) . '" style="' . $style . '" aria-hidden="true">'
+    $anchor = isset($it['k']) ? sprintf(' data-k="%s" data-kx="%s" data-ke="%s" data-kd="%s"', e((string) $it['k']), $it['kx'] ?? 50, ($it['ke'] ?? 't') === 'b' ? 'b' : 't', $it['kd'] ?? 0) : '';
+    return '<picture class="fx fx-' . ($it['z'] === 'back' ? 'back' : 'front') . $when . '" data-a="' . e($it['a']) . '"' . $anchor . ' style="' . $style . '" aria-hidden="true">'
         . ($as['webp'] ? '<source srcset="' . e(img_url($as['src'] . '.webp')) . '" type="image/webp">' : '')
         . '<img src="' . e(img_url($as['src'] . '.png')) . '" alt="" width="' . (int) $as['w'] . '" height="' . (int) $as['h'] . '" loading="lazy" decoding="async" draggable="false">'
         . '</picture>';

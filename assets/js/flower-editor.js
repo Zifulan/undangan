@@ -65,10 +65,13 @@
             x: num(el.style.left, 50), y: num(el.style.top, 50), w: num(el.style.width, 30),
             r: num(el.style.getPropertyValue('--r'), 0), f: el.style.getPropertyValue('--f').trim() === '-1',
             z: el.classList.contains('fx-back') ? 'back' : 'front', a: el.dataset.a,
-            s: el.classList.contains('fx-s-open') ? 'open' : (el.classList.contains('fx-s-closed') ? 'closed' : 'all')
+            s: el.classList.contains('fx-s-open') ? 'open' : (el.classList.contains('fx-s-closed') ? 'closed' : 'all'),
+            k: el.dataset.k, kx: el.dataset.kx, ke: el.dataset.ke, kd: el.dataset.kd
         };
     };
     var put = function (el, p) {
+        // posisi diubah di editor: lepas jangkar lama (dihitung ulang saat Simpan)
+        delete el.dataset.k; delete el.dataset.kx; delete el.dataset.ke; delete el.dataset.kd;
         el.style.left = p.x.toFixed(2) + '%';
         el.style.top = p.y.toFixed(2) + '%';
         el.style.width = p.w.toFixed(2) + '%';
@@ -334,7 +337,10 @@
             return {
                 area: set.dataset.area,
                 variant: set.dataset.variant || null,
-                items: Array.prototype.map.call(set.querySelectorAll('.fx'), get)
+                items: Array.prototype.map.call(set.querySelectorAll('.fx'), function (el) {
+                    if (window.FX_ANCHOR) FX_ANCHOR.anchorize(el); // tempelkan ke kartu/elemen di bawahnya
+                    return get(el);
+                })
             };
         });
         if (!sets.length) { status('Tidak ada perubahan'); return; }
@@ -361,4 +367,13 @@
     body.classList.add('fx-editing');
     updateDeviceNote();
     renderChips();
+
+    // Bunga lama yang belum "menempel" ke kartu: tandai agar dikunci saat Simpan berikutnya.
+    var loose = 0;
+    document.querySelectorAll('.fx-set').forEach(function (set) {
+        if (set.closest('.envelope')) return;
+        var n = set.querySelectorAll('.fx:not([data-k])').length;
+        if (n) { dirty[setKey(set)] = set; loose += n; }
+    });
+    if (loose) status('Tekan Simpan sekali untuk mengunci posisi ' + loose + ' bunga di semua HP', 'warn');
 })();
