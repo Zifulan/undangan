@@ -1790,7 +1790,7 @@ p { margin: 0 0 1rem; }
    (termasuk susunan bunga). Aturan "min-width: 100000px" di atas
    adalah sisa tata letak desktop lama yang sengaja dimatikan.
    ========================================================= */
-@media (min-width: 480px) {
+@media (min-width: 600px) {   /* HP besar (mis. ~500px) tetap layar penuh */
     :root { --vw: 4.3px; }
     html {
         background: #1E0C10;
