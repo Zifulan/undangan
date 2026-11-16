@@ -230,12 +230,10 @@ function flowers_layer(string $area): string
 {
     $all = flowers_all();
     if (FLOWER_AREAS[$area]) {
-        $html = '';
-        foreach (['m', 'd'] as $v) {
-            $html .= '<div class="fx-set fx-set-' . $v . '" data-area="' . $area . '" data-variant="' . $v . '">'
-                . implode('', array_map('flower_item', $all[$area][$v])) . '</div>';
-        }
-        return $html;
+        // Satu tampilan untuk semua layar: selalu pakai susunan HP ('m').
+        // Susunan desktop lama ('d') tetap tersimpan di flowers.json tapi tidak dipakai lagi.
+        return '<div class="fx-set fx-set-m" data-area="' . $area . '" data-variant="m">'
+            . implode('', array_map('flower_item', $all[$area]['m'])) . '</div>';
     }
     return '<div class="fx-set" data-area="' . $area . '">' . implode('', array_map('flower_item', $all[$area])) . '</div>';
 }

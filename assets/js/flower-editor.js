@@ -21,7 +21,7 @@
     var dirty = {};          // key set -> elemen set
     var history = [];        // [{set, html}]
 
-    var isDesktop = function () { return window.matchMedia('(min-width: 760px)').matches; };
+    var isDesktop = function () { return false; }; // satu tampilan untuk HP & desktop
     var setFor = function (area) {
         var sets = document.querySelectorAll('.fx-set[data-area="' + area + '"]');
         if (sets.length === 1) return sets[0];
@@ -38,7 +38,7 @@
     var updateDeviceNote = function () {
         if (typeof markEnvelopeArea === "function") markEnvelopeArea();
         var hasVariants = document.querySelectorAll('.fx-set[data-area="' + areaSel.value + '"]').length > 1;
-        status(hasVariants ? (isDesktop() ? 'Mengatur tampilan desktop' : 'Mengatur tampilan HP') : 'Berlaku untuk HP & desktop');
+        status('Berlaku untuk HP & desktop');
     };
 
     /* ---------- amplop terbuka / tertutup (khusus area Amplop) ---------- */

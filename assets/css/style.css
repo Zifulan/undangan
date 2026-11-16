@@ -25,6 +25,7 @@
 
     --ease: cubic-bezier(.22, .61, .36, 1);
     --col: 1040px;
+    --vw: 1vw;      /* 1% lebar kolom halaman (di layar lebar = kolom 430px) */
 
     /* tekstur kertas halus */
     --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .2  0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -72,7 +73,7 @@ p { margin: 0 0 1rem; }
 
 .section-script {
     margin: 0 0 1.5rem;
-    font-size: clamp(2.6rem, 11vw, 3.6rem);
+    font-size: clamp(2.6rem, calc(11 * var(--vw)), 3.6rem);
 }
 
 .muted { color: var(--ink-soft); }
@@ -192,7 +193,7 @@ p { margin: 0 0 1rem; }
 
 .envelope {
     position: relative;
-    width: min(340px, 84vw);
+    width: min(340px, calc(84 * var(--vw)));
     aspect-ratio: 1.42;
     margin-top: 8.5rem;
 }
@@ -628,7 +629,7 @@ p { margin: 0 0 1rem; }
 .closing-trans .caps { color: rgba(244, 239, 228, .55); }
 .closing-seal { width: 76px; height: 76px; margin: 0 auto 2rem; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35)); }
 
-.closing-names { font-size: clamp(3rem, 14vw, 4rem); margin: .25rem 0 .75rem !important; }
+.closing-names { font-size: clamp(3rem, calc(14 * var(--vw)), 4rem); margin: .25rem 0 .75rem !important; }
 
 /* =========================================================
    ANIMASI
@@ -658,7 +659,7 @@ p { margin: 0 0 1rem; }
 /* =========================================================
    LAYAR LEBAR
    ========================================================= */
-@media (min-width: 760px) {
+@media (min-width: 100000px) {
     .section { padding: 7rem 3rem; }
 
     .opening-grid { grid-template-columns: 1fr 1.2fr; gap: 4rem; }
@@ -711,7 +712,7 @@ p { margin: 0 0 1rem; }
 .dd-corner-l { left: 8px; top: 14px; width: 72px; height: 72px; }
 .dd-note-env { left: -16px; bottom: -30px; width: 82px; height: 82px; transform: rotate(-10deg); }
 
-@media (min-width: 760px) {
+@media (min-width: 100000px) {
     .dd-corner-r { right: 6%; top: 3rem; width: 100px; height: 100px; }
     .dd-corner-l { left: 6%; top: 3rem; width: 100px; height: 100px; }
 }
@@ -868,7 +869,7 @@ p { margin: 0 0 1rem; }
     from { opacity: 0; transform: translateY(-40px) rotate(-8deg) scale(1.05); }
 }
 
-@media (min-width: 760px) {
+@media (min-width: 100000px) {
     .wishes { max-width: 760px; }
     .wish-list { grid-template-columns: 1fr 1fr; align-items: start; }
 }
@@ -898,7 +899,7 @@ p { margin: 0 0 1rem; }
     0%   { opacity: 0; transform: translate(0, 20px) rotate(10deg) scale(.6); }
     15%  { opacity: 1; transform: translate(0, 0) rotate(-6deg) scale(1); }
     45%  { transform: translate(-40px, -60px) rotate(-28deg) scale(1); }
-    100% { opacity: 0; transform: translate(70vw, -95vh) rotate(18deg) scale(.5); }
+    100% { opacity: 0; transform: translate(calc(70 * var(--vw)), -95vh) rotate(18deg) scale(.5); }
 }
 
 .rsvp-thanks { padding: 1rem 0 .5rem; }
@@ -930,13 +931,13 @@ p { margin: 0 0 1rem; }
 .recipient-name {
     font-family: var(--font-script);
     font-weight: 400;
-    font-size: clamp(2.2rem, 9vw, 2.8rem);
+    font-size: clamp(2.2rem, calc(9 * var(--vw)), 2.8rem);
     line-height: 1.15;
     color: var(--wine);
 }
 
 /* layar lebar */
-@media (min-width: 760px) and (min-height: 720px) {
+@media (min-width: 100000px) {
     .envelope { width: 440px; }
     .env-seal { width: 96px; height: 96px; margin: -48px 0 0 -48px; }
     .env-names { font-size: 2.6rem; }
@@ -990,7 +991,7 @@ p { margin: 0 0 1rem; }
 .dd-address { display: block; margin-top: .3rem; font-size: .9rem; font-style: italic; line-height: 1.45; color: rgba(244, 239, 228, .72); }
 
 /* kartu nama lebih besar di layar lebar */
-@media (min-width: 760px) {
+@media (min-width: 100000px) {
     .person-nick { font-size: 3rem; }
 }
 
@@ -1074,14 +1075,14 @@ p { margin: 0 0 1rem; }
     rotate: -6deg;
 }
 
-@media (min-width: 760px) {
+@media (min-width: 100000px) {
     .event-grid { grid-template-columns: auto auto; justify-content: center; gap: 4.5rem; }
     .calendar-wrap { width: 320px; }
 }
 
 /* Pembuka kini hanya teks */
 .opening-grid { margin-bottom: 0; }
-@media (min-width: 760px) {
+@media (min-width: 100000px) {
     .opening-grid { grid-template-columns: 1fr; }
     .opening-text { text-align: center; margin: 0 auto; }
 }
@@ -1129,7 +1130,7 @@ p { margin: 0 0 1rem; }
 .stage .recipient-name { color: var(--ivory); text-shadow: 0 2px 12px rgba(0, 0, 0, .4); }
 .stage .arabic-bismillah {
     margin: 0;
-    font-size: clamp(1.7rem, 7.5vw, 2.2rem);
+    font-size: clamp(1.7rem, calc(7.5 * var(--vw)), 2.2rem);
     color: var(--ivory);
     text-shadow: 0 2px 12px rgba(0, 0, 0, .45);
     opacity: 0;
@@ -1139,7 +1140,7 @@ p { margin: 0 0 1rem; }
 .cover.is-opening .arabic-bismillah { opacity: 1; transform: none; }
 
 /* amplop: warna khaki-zaitun */
-.stage .envelope { width: min(290px, 70vw); margin-top: 5.5rem; isolation: isolate; }
+.stage .envelope { width: min(290px, calc(70 * var(--vw))); margin-top: 5.5rem; isolation: isolate; }
 .stage .env-back { background-color: #978C5A; box-shadow: 0 24px 44px rgba(0, 0, 0, .35), 0 4px 10px rgba(0, 0, 0, .2); }
 .stage .env-pocket .pk { fill: #B9AE78; }
 .stage .env-flap { background-color: #C6BC88; }
@@ -1215,7 +1216,7 @@ p { margin: 0 0 1rem; }
 .cover.is-opening .cover-hint { animation: none; opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
 @keyframes cue { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
 
-@media (min-width: 760px) {
+@media (min-width: 100000px) {
     .stage .envelope { width: 400px; margin-top: 7.5rem; }
     .stage .env-names { font-size: 2.6rem; }
     .name-tag { font-size: 1.9rem; }
@@ -1249,7 +1250,7 @@ p { margin: 0 0 1rem; }
 .cc-bl { left: 4px; bottom: 4px; transform: scaleY(-1); }
 .cc-br { right: 4px; bottom: 4px; transform: scale(-1); }
 .card-kicker { letter-spacing: .32em; color: var(--sage-dark); }
-.stage .env-names { font-size: clamp(2.1rem, 9vw, 2.5rem); margin: .2rem 0 0 !important; }
+.stage .env-names { font-size: clamp(2.1rem, calc(9 * var(--vw)), 2.5rem); margin: .2rem 0 0 !important; }
 .stage .env-names span { color: var(--rose); }
 .card-rule { display: block; width: 58%; height: auto; margin: .15rem 0 .35rem; fill: none; stroke: var(--wine); stroke-width: 1; stroke-linecap: round; overflow: visible; }
 .card-rule circle { fill: var(--wine); stroke: none; }
@@ -1273,16 +1274,16 @@ p { margin: 0 0 1rem; }
 .tag-r { right: -6%; }
 .stage .cover-hint { margin-top: 9.5rem; }
 .card-kicker { letter-spacing: .22em; font-size: .68rem; }
-.stage .envelope { width: min(310px, 76vw); margin-top: 6.5rem; }
+.stage .envelope { width: min(310px, calc(76 * var(--vw))); margin-top: 6.5rem; }
 .cover.stage { padding-top: 4.5rem; padding-bottom: 4.5rem; }
-@media (min-width: 760px) {
+@media (min-width: 100000px) {
     .stage .envelope { width: 400px; margin-top: 7.5rem; }
     .card-kicker { font-size: .78rem; }
 }
 .cover.stage { padding-top: 7rem; }
 
 /* Mempelai: ilustrasi pasangan di antara kedua nama (dipulihkan) */
-.portrait { display: block; width: min(280px, 74vw); margin: .5rem auto; rotate: -1.5deg; }
+.portrait { display: block; width: min(280px, calc(74 * var(--vw))); margin: .5rem auto; rotate: -1.5deg; }
 .portrait img {
     display: block;
     width: 100%;
@@ -1290,7 +1291,7 @@ p { margin: 0 0 1rem; }
     border-radius: 3px;
     box-shadow: 0 18px 36px rgba(0, 0, 0, .35), 0 3px 8px rgba(0, 0, 0, .25);
 }
-@media (min-width: 760px) { .portrait { width: 300px; } }
+@media (min-width: 100000px) { .portrait { width: 300px; } }
 
 /* Bunga v3: kepala bunga menimpa amplop, ujung tangkai tersembunyi di belakangnya.
    Rangkaian bertangkai dipasang dua kali di posisi sama: salinan belakang (utuh)
@@ -1327,14 +1328,14 @@ p { margin: 0 0 1rem; }
 .f13 { left: 0%;   top: 104%; width: 18%; rotate: -20deg; }
 .f14 { right: 0%;  top: 98%;  width: 20%; rotate: 18deg; }
 .f15 { right: 20%; top: 126%; width: 14%; rotate: 30deg; }
-.stage .envelope { width: min(300px, 70vw); }
+.stage .envelope { width: min(300px, calc(70 * var(--vw))); }
 .f7  { right: -36%; top: -58%; width: 46%; }
 .f15 { right: 24%; top: 132%; width: 12%; z-index: 3; }
 
 /* segel mewah di amplop pembuka */
 .stage .env-seal { width: 92px; height: 92px; margin: -46px 0 0 -46px; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .4)); }
 .seal-deluxe .sd-mono { font-size: 27px; }
-@media (min-width: 760px) { .stage .env-seal { width: 112px; height: 112px; margin: -56px 0 0 -56px; } }
+@media (min-width: 100000px) { .stage .env-seal { width: 112px; height: 112px; margin: -56px 0 0 -56px; } }
 
 /* foto pas SD asli (dengan cetakan nama sekolah) di bawah amplop */
 .keepsake { top: 74%; width: 66%; }
@@ -1410,7 +1411,7 @@ p { margin: 0 0 1rem; }
    KARTU "SAVE THE DATE" + FOTO SD MUNCUL DARI DALAM AMPLOP
    ========================================================= */
 .std { display: flex; flex-direction: column; align-items: center; margin: 0 0 .1rem !important; line-height: .9; color: var(--wine); }
-.std-w { font-size: clamp(2.3rem, 10vw, 2.9rem); }
+.std-w { font-size: clamp(2.3rem, calc(10 * var(--vw)), 2.9rem); }
 .std-the { font-size: .62rem; letter-spacing: .4em; margin: -.1rem 0 .05rem .4em; color: var(--sage-dark); }
 .card-names { margin: .35rem 0 0; font-size: .74rem; font-weight: 600; letter-spacing: .3em; color: var(--ink); }
 .stage .env-card { padding-top: 8%; }
@@ -1439,34 +1440,34 @@ p { margin: 0 0 1rem; }
 .f14 { right: 8%; top: 82%; }
 .f15 { right: 30%; top: 96%; }
 @media (prefers-reduced-motion: reduce) { .env-photo { transition: none; } }
-@media (min-width: 760px) { .stage .envelope { margin-top: 15rem; } .std-w { font-size: 3.2rem; } }
+@media (min-width: 100000px) { .stage .envelope { margin-top: 15rem; } .std-w { font-size: 3.2rem; } }
 .stage .env-card { z-index: 1; }
 .env-photo { z-index: 2; width: 32%; }
 .cover.is-opening .stage .env-card, .cover.is-opening.stage .env-card { transform: translateY(-80%); }
 .cover.is-opening .ep-l { transform: translate(-62%, -112%) rotate(-13deg); }
 .cover.is-opening .ep-r { transform: translate(62%, -104%) rotate(12deg); }
 .stage .envelope { margin-top: 14rem; }
-@media (min-width: 760px) { .stage .envelope { margin-top: 17rem; } }
+@media (min-width: 100000px) { .stage .envelope { margin-top: 17rem; } }
 .stage .env-card { z-index: 2; }
 .env-photo { z-index: 2; }
 .stage .envelope { margin-top: 12rem; }
-@media (min-width: 760px) { .stage .envelope { margin-top: 15rem; } }
+@media (min-width: 100000px) { .stage .envelope { margin-top: 15rem; } }
 .cover.is-opening.stage .env-card { transform: translateY(-90%); }
 .stage .env-card { padding-top: 5.5%; overflow: hidden; }
-.std-w { font-size: clamp(1.9rem, 8.2vw, 2.4rem); }
+.std-w { font-size: clamp(1.9rem, calc(8.2 * var(--vw)), 2.4rem); }
 .std-the { font-size: .55rem; }
 .card-names { margin-top: .2rem; font-size: .66rem; }
 .stage .card-rule { margin: .1rem 0 .15rem; }
 .cover.is-opening .ep-r { transform: translate(62%, -114%) rotate(12deg); }
-@media (min-width: 760px) { .std-w { font-size: 2.9rem; } .card-names { font-size: .8rem; } }
-@media (min-width: 760px) { .std-w { font-size: 2.45rem; } .card-names { font-size: .72rem; } }
+@media (min-width: 100000px) { .std-w { font-size: 2.9rem; } .card-names { font-size: .8rem; } }
+@media (min-width: 100000px) { .std-w { font-size: 2.45rem; } .card-names { font-size: .72rem; } }
 
 /* =========================================================
    PEMBUKA: PENYEMPURNAAN EKSEKUSI
    ========================================================= */
 /* komposisi di tengah layar */
 .cover.stage { padding-top: 4rem; }
-.stage .envelope { width: min(300px, 72vw); margin-top: 10.5rem; }
+.stage .envelope { width: min(300px, calc(72 * var(--vw))); margin-top: 10.5rem; }
 
 /* amplop: kertas berbayang + lapisan dalam bermotif */
 .stage .env-back {
@@ -1533,7 +1534,7 @@ p { margin: 0 0 1rem; }
 .f1 { left: -36%; top: -4%; }
 .f7 { right: -38%; top: -8%; }
 
-@media (min-width: 760px) {
+@media (min-width: 100000px) {
     .stage .envelope { width: 380px; margin-top: 13rem; }
     .ep-name { font-size: 1.6rem; }
 }
@@ -1545,7 +1546,7 @@ p { margin: 0 0 1rem; }
 .cover.is-opening .ep-r { transform: translate(66%, -100%) rotate(9deg); }
 .card-names { letter-spacing: .22em; }
 .stage .envelope { margin-top: 12.5rem; }
-@media (min-width: 760px) { .stage .envelope { margin-top: 15rem; } }
+@media (min-width: 100000px) { .stage .envelope { margin-top: 15rem; } }
 .env-photo { width: 31%; }
 .cover.is-opening .ep-l { transform: translate(-74%, -120%) rotate(-9deg); }
 .cover.is-opening .ep-r { transform: translate(74%, -116%) rotate(8deg); }
@@ -1559,8 +1560,8 @@ p { margin: 0 0 1rem; }
 .cover.is-opening .ep-l { transform: translate(-46%, -128%) rotate(-8deg); }
 .cover.is-opening .ep-r { transform: translate(46%, -124%) rotate(7deg); }
 .stage .envelope { margin-top: 14rem; }
-@media (min-width: 760px) { .stage .envelope { margin-top: 17rem; } }
-.stage .envelope { margin-top: 12.5rem; } @media (min-width: 760px) { .stage .envelope { margin-top: 15.5rem; } }
+@media (min-width: 100000px) { .stage .envelope { margin-top: 17rem; } }
+.stage .envelope { margin-top: 12.5rem; } @media (min-width: 100000px) { .stage .envelope { margin-top: 15.5rem; } }
 /* buket peach (pilihan Gege) di kiri bawah, menggantikan anthurium */
 .f6 { left: -34%; top: 46%; width: 34%; rotate: -14deg; z-index: 6; }
 .f6 { left: -22%; top: 54%; width: 31%; rotate: -10deg; z-index: 8; }
@@ -1602,9 +1603,9 @@ p { margin: 0 0 1rem; }
 .env-flowers img { display: block; width: 100%; height: auto; }
 .ef-back { z-index: -1; }
 .ef-front { z-index: 7; }
-.stage .envelope { width: min(300px, 64vw); }
-@media (min-width: 760px) { .stage .envelope { width: 380px; } }
-.stage .envelope { width: min(300px, 70vw); }
+.stage .envelope { width: min(300px, calc(64 * var(--vw))); }
+@media (min-width: 100000px) { .stage .envelope { width: 380px; } }
+.stage .envelope { width: min(300px, calc(70 * var(--vw))); }
 
 /* =========================================================
    AKAD NIKAH: kartu acara berhias + rangkaian bunga di sudut
@@ -1633,7 +1634,7 @@ p { margin: 0 0 1rem; }
 .sp-cal-tr { right: -14%; top: -18%; width: 50%; }
 .sp-cal-bl { left: -14%; bottom: -30%; width: 46%; }
 .calendar-wrap { margin-bottom: 2rem; }
-@media (min-width: 760px) {
+@media (min-width: 100000px) {
     .sp-ev-tl { left: -22%; } .sp-ev-br { right: -22%; }
     .sp-cal-tr { right: -24%; } .sp-cal-bl { left: -24%; }
 }
@@ -1642,7 +1643,7 @@ p { margin: 0 0 1rem; }
 .sp-ev-tl { left: auto; right: -12%; top: -36%; width: 44%; rotate: 0deg; transform: scaleX(-1); }
 .sp-ev-br { right: auto; left: -12%; bottom: -40%; width: 44%; rotate: 180deg; transform: scaleX(-1); }
 .event .countdown { margin-top: 5rem; }
-@media (min-width: 760px) {
+@media (min-width: 100000px) {
     /* layar lebar: bunga di sisi luar saja (kiri kalender, kanan kartu) */
     .sp-cal-tr { right: auto; left: -26%; top: -18%; transform: none; rotate: -8deg; }
     .sp-cal-bl { left: -24%; bottom: -16%; }
@@ -1650,29 +1651,29 @@ p { margin: 0 0 1rem; }
     .sp-ev-br { left: auto; right: -22%; bottom: -24%; rotate: 172deg; transform: none; }
 }
 .event .countdown { margin-top: 6.5rem; }
-@media (min-width: 760px) {
+@media (min-width: 100000px) {
     .sp-cal-bl { left: -34%; bottom: -24%; }
     .event .countdown { margin-top: 5rem; }
 }
 .sp-ev-br { bottom: -30%; width: 38%; }
-@media (min-width: 760px) { .sp-ev-br { bottom: -24%; width: 44%; } }
+@media (min-width: 100000px) { .sp-ev-br { bottom: -24%; width: 44%; } }
 .closing-spray { width: min(220px, 56%); }
 /* versi ringkas: satu rangkaian di kalender (kanan-atas), satu di kartu acara (kiri-bawah) */
 .sp-cal-tr { right: -12%; left: auto; top: -16%; width: 42%; rotate: 8deg; transform: scaleX(-1); }
 .sp-ev-br  { left: -12%; right: auto; bottom: -26%; width: 40%; rotate: 180deg; transform: scaleX(-1); }
 .event .countdown { margin-top: 5rem; }
-@media (min-width: 760px) {
+@media (min-width: 100000px) {
     .sp-cal-tr { right: auto; left: -24%; top: -16%; rotate: -8deg; transform: none; }
     .sp-ev-br  { left: auto; right: -22%; bottom: -22%; rotate: 172deg; transform: none; }
     .event .countdown { margin-top: 4rem; }
 }
 .sp-cal-tr { width: 50%; top: -20%; }
 .sp-ev-br  { width: 46%; bottom: -24%; }
-@media (min-width: 760px) { .sp-cal-tr { width: 58%; left: -30%; top: -22%; } .sp-ev-br { width: 56%; right: -28%; bottom: -26%; } }
+@media (min-width: 100000px) { .sp-cal-tr { width: 58%; left: -30%; top: -22%; } .sp-ev-br { width: 56%; right: -28%; bottom: -26%; } }
 .sp-cal-tr { width: 44%; right: -20%; top: -4%; }
 .sp-ev-br  { width: 42%; left: -16%; bottom: -36%; }
 .event .countdown { margin-top: 6rem; }
-@media (min-width: 760px) {
+@media (min-width: 100000px) {
     .sp-cal-tr { width: 54%; left: -36%; right: auto; top: -18%; }
     .sp-ev-br  { width: 52%; left: auto; right: -36%; bottom: -30%; }
     .event .countdown { margin-top: 4.5rem; }
@@ -1696,7 +1697,7 @@ p { margin: 0 0 1rem; }
 .envelope .fx-front { z-index: 7; }
 .calendar-wrap .fx, .event-meta .fx { z-index: 3; }
 .fx-set-d { display: none; }
-@media (min-width: 760px) { .fx-set-m { display: none; } .fx-set-d { display: block; } }
+@media (min-width: 100000px) { .fx-set-m { display: none; } .fx-set-d { display: block; } }
 
 /* =========================================================
    EDITOR BUNGA (index.php?atur=1, admin)
@@ -1765,7 +1766,7 @@ p { margin: 0 0 1rem; }
 .after-note { text-align:center; max-width:30rem; margin:0 auto; line-height:1.7; }
 .moments .section-script { text-align:center; }
 .moment-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:14px; max-width:880px; margin:1.6rem auto 0; padding:0 4px; }
-@media (min-width: 760px) { .moment-grid { grid-template-columns:repeat(3, 1fr); gap:22px; } }
+@media (min-width: 100000px) { .moment-grid { grid-template-columns:repeat(3, 1fr); gap:22px; } }
 .moment { display:block; background:#fff; padding:7px 7px 22px; box-shadow:0 6px 18px rgba(74,28,36,.14); }
 .moment:nth-child(odd) { transform:rotate(-1.2deg); }
 .moment:nth-child(even) { transform:rotate(1.1deg); }
@@ -1782,3 +1783,26 @@ p { margin: 0 0 1rem; }
 .is-editing .fx-s-open.is-selected, .is-editing .fx-s-closed.is-selected { opacity: 1 !important; }
 .fx-chip .when { opacity: .75; margin-left: .25em; }
 .fx-bar:not(.on-envelope) .fx-env-only { display: none; }
+
+/* =========================================================
+   SATU TAMPILAN: di layar lebar halaman tampil sebagai kolom
+   selebar HP di tengah, sehingga sama persis dengan tampilan HP
+   (termasuk susunan bunga). Aturan "min-width: 100000px" di atas
+   adalah sisa tata letak desktop lama yang sengaja dimatikan.
+   ========================================================= */
+@media (min-width: 480px) {
+    :root { --vw: 4.3px; }
+    html {
+        background: #1E0C10;
+        background:
+            linear-gradient(rgba(30, 12, 16, .72), rgba(30, 12, 16, .72)),
+            image-set(url("../img/bg-floral.webp") type("image/webp"), url("../img/bg-floral.jpg") type("image/jpeg")) center / cover fixed no-repeat;
+    }
+    body {
+        max-width: 430px;
+        margin: 0 auto;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, .04), 0 20px 80px rgba(0, 0, 0, .55);
+        overflow-x: clip;
+    }
+    .fx-bar { max-width: 430px; margin: 0 auto; }
+}
