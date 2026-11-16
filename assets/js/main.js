@@ -19,6 +19,55 @@
         }).join(' ');
     });
 
+    /* ---------- Musik latar ---------- */
+    // Browser HP hanya mengizinkan suara setelah tamu mengetuk sesuatu, jadi musik
+    // dimulai saat segel diketuk, dengan volume naik perlahan.
+    var music = document.getElementById('bgMusic');
+    var musicBtn = document.getElementById('musicBtn');
+    var musicWanted = false, fadeTimer = null;
+    var fadeTo = function (target, ms) {
+        if (!music) return;
+        clearInterval(fadeTimer);
+        var start = music.volume, steps = Math.max(1, Math.round(ms / 50)), n = 0;
+        fadeTimer = setInterval(function () {
+            n++;
+            music.volume = Math.min(1, Math.max(0, start + (target - start) * n / steps));
+            if (n >= steps) {
+                clearInterval(fadeTimer);
+                if (target === 0) music.pause();
+            }
+        }, 50);
+    };
+    var setBtn = function (on) {
+        if (!musicBtn) return;
+        musicBtn.hidden = false;
+        musicBtn.classList.toggle('is-playing', on);
+        musicBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        musicBtn.setAttribute('aria-label', on ? 'Jeda musik' : 'Putar musik');
+    };
+    var playMusic = function () {
+        if (!music) return;
+        musicWanted = true;
+        music.volume = 0;
+        var pr = music.play();
+        setBtn(true);
+        fadeTo(0.55, 2500);
+        if (pr && pr.catch) pr.catch(function () { musicWanted = false; setBtn(false); });
+    };
+    var startMusic = function () { if (music && !musicWanted) playMusic(); };
+    if (musicBtn) {
+        musicBtn.addEventListener('click', function () {
+            if (musicWanted) { musicWanted = false; setBtn(false); fadeTo(0, 400); }
+            else playMusic();
+        });
+    }
+    // Jeda saat tamu pindah aplikasi/tab, lanjut lagi saat kembali.
+    document.addEventListener('visibilitychange', function () {
+        if (!music || !musicWanted) return;
+        if (document.hidden) { clearInterval(fadeTimer); music.pause(); }
+        else { music.play().catch(function () {}); fadeTo(0.55, 800); }
+    });
+
     /* ---------- Buka undangan: segel → tutup amplop → kartu keluar ---------- */
     var cover = document.getElementById('cover');
     var openBtn = document.getElementById('openInvitation');
@@ -31,6 +80,7 @@
             if (cover.classList.contains('is-opening')) return;
             cover.classList.add('is-opening');
             openBtn.setAttribute('aria-disabled', 'true');
+            startMusic();
             setTimeout(function () {
                 cover.classList.add('is-open');
                 body.classList.remove('is-locked');

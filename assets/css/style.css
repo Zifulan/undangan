@@ -1809,3 +1809,25 @@ p { margin: 0 0 1rem; }
 
 /* Penutup: ruang untuk buket di bawah nama (buketnya kini item editor bunga) */
 .closing { padding-bottom: calc(3.75rem + 57.8 * var(--vw)); }
+
+/* ---------- Tombol musik ---------- */
+.music-btn {
+    position: fixed; z-index: 60;
+    right: max(14px, calc(50% - 215px + 14px)); bottom: calc(16px + env(safe-area-inset-bottom));
+    width: 44px; height: 44px; padding: 9px; border: 0; border-radius: 50%;
+    color: var(--paper); background: rgba(74, 28, 36, .82);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .3), inset 0 0 0 1px rgba(255, 255, 255, .18);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    animation: mb-in .6s var(--ease) both;
+}
+.music-btn[hidden] { display: none; }
+.music-btn svg { display: block; width: 100%; height: 100%; }
+.music-btn .mb-note { display: none; }
+.music-btn.is-playing .mb-disc { animation: mb-spin 3.2s linear infinite; }
+.music-btn:not(.is-playing) .mb-disc { display: none; }
+.music-btn:not(.is-playing) .mb-note { display: block; }
+@keyframes mb-spin { to { transform: rotate(360deg); } }
+@keyframes mb-in { from { opacity: 0; transform: scale(.6); } }
+@media (min-width: 600px) { .music-btn { right: calc(50% - 215px + 14px); } }
+@media (prefers-reduced-motion: reduce) { .music-btn.is-playing .mb-disc { animation: none; } }
