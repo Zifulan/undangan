@@ -410,7 +410,7 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
 
 
         <p class="arabic reveal" lang="ar" dir="rtl">بَارَكَ اللَّهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</p>
-        <p class="closing-trans reveal"><em>“Semoga Allah memberkahimu, melimpahkan keberkahan kepadamu, dan menghimpun kalian berdua dalam kebaikan.”</em><br><span class="caps caps-xs">HR. Abu Dawud &amp; Tirmidzi</span></p>
+        <p class="closing-trans reveal"><em>“Semoga Allah memberkahimu, melimpahkan keberkahan kepadamu, dan mempersatukan kalian berdua dalam kebaikan.”</em><br><span class="caps caps-xs">HR. Abu Dawud &amp; Tirmidzi</span></p>
 
         <p class="arabic reveal" lang="ar" dir="rtl">وَالسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ</p>
         <p class="script closing-names words reveal"><?= e($G['nickname']) ?> &amp; <?= e($B['nickname']) ?></p>
