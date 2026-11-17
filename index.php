@@ -90,7 +90,7 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
     <title><?= e($pageTitle) ?></title>
     <meta name="description" content="<?= e($pageDesc) ?>">
     <meta name="theme-color" content="#4A1C24">
-    <meta name="robots" content="noindex, nofollow">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 
     <meta property="og:type" content="website">
     <meta property="og:title" content="<?= e($pageTitle) ?>">

@@ -225,7 +225,7 @@ if ($authed) {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="noindex, nofollow">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
     <title>Admin RSVP · <?= e($CONTENT['title']) ?></title>
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
     <style>

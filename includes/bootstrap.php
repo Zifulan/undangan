@@ -2,6 +2,11 @@
 declare(strict_types=1);
 
 date_default_timezone_set('Asia/Jakarta');
+
+// Undangan pribadi: minta mesin pencari & pengarsip tidak mengindeks, menyimpan, atau menampilkan halaman ini.
+if (!headers_sent()) {
+    header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex');
+}
 mb_internal_encoding('UTF-8');
 
 if (session_status() !== PHP_SESSION_ACTIVE) {

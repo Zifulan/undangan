@@ -2,11 +2,13 @@ Options -Indexes
 DirectoryIndex index.php
 
 # Lindungi file konfigurasi & file internal
-<FilesMatch "^(config\.php|config\.example\.php|README\.md|\.gitignore)$">
+<FilesMatch "^(config\.php|config\.example\.php|README\.md|\.gitignore|\.git.*)$">
     Require all denied
 </FilesMatch>
 
 <IfModule mod_headers.c>
+    # Undangan pribadi: gambar, musik, dan semua file lain juga tidak boleh diindeks
+    Header set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex"
     Header set X-Content-Type-Options "nosniff"
     Header set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>

@@ -1,0 +1,9 @@
+# Undangan pribadi — jangan diindeks atau diarsipkan.
+# Pratinjau link di WhatsApp/Telegram tetap diizinkan agar gambar undangan muncul saat link dikirim.
+User-agent: facebookexternalhit
+User-agent: WhatsApp
+User-agent: TelegramBot
+Allow: /
+
+User-agent: *
+Disallow: /
