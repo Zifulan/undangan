@@ -42,7 +42,6 @@
         if (!musicBtn) return;
         musicBtn.hidden = false;
         musicBtn.classList.toggle('is-playing', on);
-        musicBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
         musicBtn.setAttribute('aria-label', on ? 'Jeda musik' : 'Putar musik');
     };
     var playMusic = function () {
@@ -274,6 +273,13 @@
     var empty = document.getElementById('wishEmpty');
     var count = document.getElementById('wishCount');
 
+    // Hapus tanda galat begitu kolom diperbaiki.
+    form.addEventListener('input', function (e) {
+        if (e.target.name === 'name' && e.target.value.trim().length >= 2) e.target.removeAttribute('aria-invalid');
+    });
+    form.addEventListener('change', function (e) {
+        if (e.target.name === 'attendance') form.querySelectorAll('input[name="attendance"]').forEach(function (r) { r.removeAttribute('aria-invalid'); });
+    });
     form.addEventListener('change', function (e) {
         if (e.target.name === 'attendance') {
             guestsField.hidden = e.target.value !== 'hadir';
@@ -332,10 +338,18 @@
     form.addEventListener('submit', function (e) {
         e.preventDefault();
 
-        var name = form.elements.name.value.trim();
+        var nameEl = form.elements.name;
+        var name = nameEl.value.trim();
+        var radios = form.querySelectorAll('input[name="attendance"]');
         var att = form.querySelector('input[name="attendance"]:checked');
-        if (name.length < 2) { setStatus('Mohon isi nama Anda.', 'error'); form.elements.name.focus(); return; }
-        if (!att) { setStatus('Mohon pilih konfirmasi kehadiran.', 'error'); return; }
+        if (name.length < 2) {
+            nameEl.setAttribute('aria-invalid', 'true');
+            setStatus('Mohon isi nama Anda.', 'error'); nameEl.focus(); return;
+        }
+        if (!att) {
+            radios.forEach(function (r) { r.setAttribute('aria-invalid', 'true'); });
+            setStatus('Mohon pilih konfirmasi kehadiran.', 'error'); radios[0].focus(); return;
+        }
 
         var btn = form.querySelector('button[type="submit"]');
         btn.disabled = true;

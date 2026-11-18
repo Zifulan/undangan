@@ -244,7 +244,7 @@ function flowers_save(string $area, ?string $variant, array $items): bool
 }
 
 /** HTML satu item bunga. */
-function flower_item(array $it): string
+function flower_item(array $it, bool $eager = false): string
 {
     $as = flower_assets()[$it['a']] ?? null;
     if ($as === null) {
@@ -255,7 +255,7 @@ function flower_item(array $it): string
     $anchor = isset($it['k']) ? sprintf(' data-k="%s" data-kx="%s" data-ke="%s" data-kd="%s"', e((string) $it['k']), $it['kx'] ?? 50, ($it['ke'] ?? 't') === 'b' ? 'b' : 't', $it['kd'] ?? 0) : '';
     return '<picture class="fx fx-' . ($it['z'] === 'back' ? 'back' : 'front') . $when . '" data-a="' . e($it['a']) . '"' . $anchor . ' style="' . $style . '" aria-hidden="true">'
         . ($as['webp'] ? '<source srcset="' . e(img_url($as['src'] . '.webp')) . '" type="image/webp">' : '')
-        . '<img src="' . e(img_url($as['src'] . '.png')) . '" alt="" width="' . (int) $as['w'] . '" height="' . (int) $as['h'] . '" loading="lazy" decoding="async" draggable="false">'
+        . '<img src="' . e(img_url($as['src'] . '.png')) . '" alt="" width="' . (int) $as['w'] . '" height="' . (int) $as['h'] . '"' . ($eager ? '' : ' loading="lazy"') . ' decoding="async" draggable="false">'
         . '</picture>';
 }
 
@@ -269,5 +269,7 @@ function flowers_layer(string $area): string
         return '<div class="fx-set fx-set-m" data-area="' . $area . '" data-variant="m">'
             . implode('', array_map('flower_item', $all[$area]['m'])) . '</div>';
     }
-    return '<div class="fx-set" data-area="' . $area . '">' . implode('', array_map('flower_item', $all[$area])) . '</div>';
+    // Amplop terlihat saat halaman dibuka: jangan lazy-load (memperlambat tampilan pertama / LCP).
+    $eager = $area === 'envelope';
+    return '<div class="fx-set" data-area="' . $area . '">' . implode('', array_map(fn($it) => flower_item($it, $eager), $all[$area])) . '</div>';
 }

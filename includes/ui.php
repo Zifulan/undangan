@@ -67,12 +67,12 @@ function cartouche_frame(): string
  * Segel lilin dari foto lilin asli (assets/img/seal-{tone}.png) dengan monogram
  * yang "tertekan" ke dalam lilin. $tone: 'wine' | 'olive'.
  */
-function wax_seal_img(string $monogram, string $tone = 'wine', string $class = ''): string
+function wax_seal_img(string $monogram, string $tone = 'wine', string $class = '', bool $lazy = false): string
 {
     $tone = $tone === 'olive' ? 'olive' : 'wine';
     return '<span class="seal-img seal-' . $tone . ' ' . e($class) . '" aria-hidden="true">'
         . '<picture><source srcset="' . e(img_url('seal-' . $tone . '.webp')) . '" type="image/webp">'
-        . '<img src="' . e(img_url('seal-' . $tone . '.png')) . '" alt="" width="320" height="320" decoding="async"></picture>'
+        . '<img src="' . e(img_url('seal-' . $tone . '.png')) . '" alt="" width="320" height="320"' . ($lazy ? ' loading="lazy"' : '') . ' decoding="async"></picture>'
         . '<span class="seal-txt">' . e($monogram) . '</span>'
         . '</span>';
 }

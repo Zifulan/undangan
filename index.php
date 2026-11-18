@@ -103,10 +103,11 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
     <meta name="twitter:card" content="summary_large_image">
 
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="<?= e(img_url('bg-floral.webp')) ?>" type="image/webp">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=41">
+    <link rel="stylesheet" href="assets/css/style.css?v=42">
     <noscript><style>.reveal,.words .w{opacity:1;transform:none;filter:none}body.is-locked{overflow:auto;height:auto}.cover-hint{display:none}</style></noscript>
 </head>
 <body class="<?= $editing ? 'is-editing' : 'is-locked' ?>">
@@ -324,7 +325,7 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
 
         <div class="note sketch tilt-s reveal">
             <?= slot_img('floral-rsvp.png', 'floral floral-rsvp') ?>
-            <div class="note-seal"><?= wax_seal_img($sealText, 'olive') ?></div>
+            <div class="note-seal"><?= wax_seal_img($sealText, 'olive', '', true) ?></div>
             <?= doodle('envelope', 'dd dd-note-env') ?>
             <h2 class="script section-script"><?= $after ? 'Terima Kasih' : 'Konfirmasi' ?></h2>
 
@@ -421,7 +422,7 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
 <?php if (!$editing && is_file(APP_ROOT . '/assets/audio/music.mp3')): ?>
 <!-- Musik latar: mulai saat amplop dibuka (ketukan tamu), bisa dijeda kapan saja -->
 <audio id="bgMusic" src="<?= e('assets/audio/music.mp3?v=' . filemtime(APP_ROOT . '/assets/audio/music.mp3')) ?>" preload="none" loop></audio>
-<button type="button" class="music-btn" id="musicBtn" aria-label="Jeda musik" aria-pressed="true" hidden>
+<button type="button" class="music-btn" id="musicBtn" aria-label="Jeda musik" hidden>
     <svg class="mb-disc" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 4.5a7.5 7.5 0 0 1 7.5 7.5" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".6"/></svg>
     <svg class="mb-note" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5a2.5 2.5 0 1 1-2.5-2.5c.9 0 1.7.4 2.1 1V6.2l10-2.2v11.5a2.5 2.5 0 1 1-2.5-2.5c.9 0 1.7.4 2.1 1V7.6L9 9.5z" fill="currentColor"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
 </button>
@@ -467,6 +468,6 @@ window.FLOWER_EDITOR = <?= json_encode([
 <script src="<?= e('assets/js/flower-editor.js?v=' . filemtime(APP_ROOT . '/assets/js/flower-editor.js')) ?>" defer></script>
 <?php endif; ?>
 <script src="<?= e('assets/js/flowers-anchor.js?v=' . filemtime(APP_ROOT . '/assets/js/flowers-anchor.js')) ?>" defer></script>
-<script src="assets/js/main.js?v=17" defer></script>
+<script src="assets/js/main.js?v=18" defer></script>
 </body>
 </html>
