@@ -403,7 +403,7 @@
     if (lb && lbLinks.length) {
         var lbImg = lb.querySelector('.lb-img');
         var lbCount = lb.querySelector('.lb-count');
-        var lbIdx = 0, lbOpener = null, touchX = null;
+        var lbIdx = 0, lbOpener = null, touchX = null, lbPushed = false;
         var lbShow = function (i) {
             lbIdx = (i + lbLinks.length) % lbLinks.length;
             lbImg.src = lbLinks[lbIdx].href;
@@ -420,13 +420,24 @@
             lb.hidden = false;
             document.body.style.overflow = 'hidden';
             lb.querySelector('.lb-close').focus();
+            // tombol Kembali di HP menutup galeri, bukan meninggalkan halaman
+            history.pushState({ lightbox: true }, '');
+            lbPushed = true;
         };
-        var lbClose = function () {
+        var lbHide = function () {
             lb.hidden = true;
             lbImg.removeAttribute('src');
             document.body.style.overflow = '';
             if (lbOpener) lbOpener.focus();
         };
+        var lbClose = function () {
+            if (lbPushed) history.back(); // memicu popstate -> lbHide
+            else lbHide();
+        };
+        window.addEventListener('popstate', function () {
+            lbPushed = false;
+            if (!lb.hidden) lbHide();
+        });
         lbLinks.forEach(function (a, i) {
             a.addEventListener('click', function (e) { e.preventDefault(); lbOpen(i, a); });
         });
@@ -436,7 +447,14 @@
         lb.addEventListener('click', function (e) { if (e.target === lb) lbClose(); });
         document.addEventListener('keydown', function (e) {
             if (lb.hidden) return;
-            if (e.key === 'Escape') lbClose();
+            if (e.key === 'Tab') {
+                // fokus tetap di dalam galeri selama terbuka
+                var f = Array.prototype.slice.call(lb.querySelectorAll('button'));
+                var first = f[0], last = f[f.length - 1];
+                if (!lb.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+                else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            } else if (e.key === 'Escape') lbClose();
             else if (e.key === 'ArrowLeft') lbShow(lbIdx - 1);
             else if (e.key === 'ArrowRight') lbShow(lbIdx + 1);
         });

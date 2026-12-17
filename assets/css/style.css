@@ -1855,3 +1855,7 @@ p { margin: 0 0 1rem; }
 .lb-prev { left:8px; top:50%; transform:translateY(-50%); }
 .lb-next { right:8px; top:50%; transform:translateY(-50%); }
 .lb-count { position:absolute; bottom:14px; left:0; right:0; margin:0; text-align:center; color:rgba(255,255,255,.8); font-size:.85rem; letter-spacing:.12em; }
+
+/* fokus keyboard yang terlihat */
+.moment:focus-visible { outline: 3px solid var(--wine); outline-offset: 4px; }
+.lb-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
