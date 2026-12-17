@@ -1406,6 +1406,11 @@ p { margin: 0 0 1rem; }
 .stage .scroll-cue { color: var(--wine); }
 .opening .dd-corner-r { color: var(--wine); }
 .opening.paper { background-image: none; }
+/* Momen Akad: mulai dari merah muda yang sama, lalu memudar ke krem, supaya tidak ada garis tegas */
+.moments.paper {
+    background-image: linear-gradient(180deg, #F5C7C7 0, rgba(245, 199, 199, 0) 260px), var(--grain);
+    background-repeat: no-repeat, repeat;
+}
 
 /* =========================================================
    KARTU "SAVE THE DATE" + FOTO SD MUNCUL DARI DALAM AMPLOP
