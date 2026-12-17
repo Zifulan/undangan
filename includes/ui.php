@@ -23,7 +23,7 @@ function has_img(string $file): bool
 function img_url(string $file): string
 {
     $path = APP_ROOT . '/assets/img/' . $file;
-    return 'assets/img/' . rawurlencode($file) . (is_file($path) ? '?v=' . filemtime($path) : '');
+    return 'assets/img/' . implode('/', array_map('rawurlencode', explode('/', $file))) . (is_file($path) ? '?v=' . filemtime($path) : '');
 }
 
 /** <img> dekoratif bila file ada; string kosong bila tidak. */
