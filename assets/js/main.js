@@ -393,3 +393,59 @@
             .then(function () { btn.disabled = false; });
     });
 })();
+
+(function () {
+    'use strict';
+
+    /* ---------- Lightbox foto akad ---------- */
+    var lb = document.getElementById('lightbox');
+    var lbLinks = Array.prototype.slice.call(document.querySelectorAll('a[data-lightbox]'));
+    if (lb && lbLinks.length) {
+        var lbImg = lb.querySelector('.lb-img');
+        var lbCount = lb.querySelector('.lb-count');
+        var lbIdx = 0, lbOpener = null, touchX = null;
+        var lbShow = function (i) {
+            lbIdx = (i + lbLinks.length) % lbLinks.length;
+            lbImg.src = lbLinks[lbIdx].href;
+            lbImg.alt = lbLinks[lbIdx].querySelector('img').alt;
+            lbCount.textContent = (lbIdx + 1) + ' / ' + lbLinks.length;
+            // muat foto sebelah lebih dulu supaya geser terasa mulus
+            [lbIdx + 1, lbIdx - 1].forEach(function (n) {
+                new Image().src = lbLinks[(n + lbLinks.length) % lbLinks.length].href;
+            });
+        };
+        var lbOpen = function (i, opener) {
+            lbOpener = opener;
+            lbShow(i);
+            lb.hidden = false;
+            document.body.style.overflow = 'hidden';
+            lb.querySelector('.lb-close').focus();
+        };
+        var lbClose = function () {
+            lb.hidden = true;
+            lbImg.removeAttribute('src');
+            document.body.style.overflow = '';
+            if (lbOpener) lbOpener.focus();
+        };
+        lbLinks.forEach(function (a, i) {
+            a.addEventListener('click', function (e) { e.preventDefault(); lbOpen(i, a); });
+        });
+        lb.querySelector('.lb-close').addEventListener('click', lbClose);
+        lb.querySelector('.lb-prev').addEventListener('click', function () { lbShow(lbIdx - 1); });
+        lb.querySelector('.lb-next').addEventListener('click', function () { lbShow(lbIdx + 1); });
+        lb.addEventListener('click', function (e) { if (e.target === lb) lbClose(); });
+        document.addEventListener('keydown', function (e) {
+            if (lb.hidden) return;
+            if (e.key === 'Escape') lbClose();
+            else if (e.key === 'ArrowLeft') lbShow(lbIdx - 1);
+            else if (e.key === 'ArrowRight') lbShow(lbIdx + 1);
+        });
+        lb.addEventListener('touchstart', function (e) { touchX = e.changedTouches[0].clientX; }, { passive: true });
+        lb.addEventListener('touchend', function (e) {
+            if (touchX === null) return;
+            var dx = e.changedTouches[0].clientX - touchX;
+            touchX = null;
+            if (Math.abs(dx) > 50) lbShow(lbIdx + (dx < 0 ? 1 : -1));
+        }, { passive: true });
+    }
+})();

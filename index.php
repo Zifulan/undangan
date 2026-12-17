@@ -107,7 +107,7 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=42">
+    <link rel="stylesheet" href="assets/css/style.css?v=43">
     <noscript><style>.reveal,.words .w{opacity:1;transform:none;filter:none}body.is-locked{overflow:auto;height:auto}.cover-hint{display:none}</style></noscript>
 </head>
 <body class="<?= $editing ? 'is-editing' : 'is-locked' ?>">
@@ -195,12 +195,20 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
         <h2 class="script section-script words reveal">Momen Akad</h2>
         <div class="moment-grid">
             <?php foreach ($akadPhotos as $i => $ph): ?>
-                <a class="moment sketch reveal<?= $i % 3 === 1 ? ' tilt-s' : '' ?>" href="<?= e(img_url($ph)) ?>" target="_blank" rel="noopener">
+                <a class="moment sketch reveal<?= $i % 3 === 1 ? ' tilt-s' : '' ?>" href="<?= e(img_url($ph)) ?>" data-lightbox>
                     <img src="<?= e(img_url($ph)) ?>" alt="Foto akad nikah <?= $i + 1 ?>" loading="lazy" decoding="async">
                 </a>
             <?php endforeach; ?>
         </div>
     </section>
+
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Galeri foto" hidden>
+        <button type="button" class="lb-btn lb-close" aria-label="Tutup">&times;</button>
+        <button type="button" class="lb-btn lb-prev" aria-label="Foto sebelumnya">&#8249;</button>
+        <img class="lb-img" alt="">
+        <button type="button" class="lb-btn lb-next" aria-label="Foto berikutnya">&#8250;</button>
+        <p class="lb-count" aria-live="polite"></p>
+    </div>
     <?php endif; ?>
 
     <!-- ============ MEMPELAI ============ -->
@@ -468,6 +476,6 @@ window.FLOWER_EDITOR = <?= json_encode([
 <script src="<?= e('assets/js/flower-editor.js?v=' . filemtime(APP_ROOT . '/assets/js/flower-editor.js')) ?>" defer></script>
 <?php endif; ?>
 <script src="<?= e('assets/js/flowers-anchor.js?v=' . filemtime(APP_ROOT . '/assets/js/flowers-anchor.js')) ?>" defer></script>
-<script src="assets/js/main.js?v=18" defer></script>
+<script src="assets/js/main.js?v=19" defer></script>
 </body>
 </html>
