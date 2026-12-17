@@ -107,7 +107,7 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=43">
+    <link rel="stylesheet" href="assets/css/style.css?v=44">
     <noscript><style>.reveal,.words .w{opacity:1;transform:none;filter:none}body.is-locked{overflow:auto;height:auto}.cover-hint{display:none}</style></noscript>
 </head>
 <body class="<?= $editing ? 'is-editing' : 'is-locked' ?>">
@@ -196,7 +196,8 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
         <div class="moment-grid">
             <?php foreach ($akadPhotos as $i => $ph): ?>
                 <a class="moment sketch reveal<?= $i % 3 === 1 ? ' tilt-s' : '' ?>" href="<?= e(img_url($ph)) ?>" data-lightbox>
-                    <img src="<?= e(img_url($ph)) ?>" alt="Foto akad nikah <?= $i + 1 ?>" loading="lazy" decoding="async">
+                    <?php $dim = @getimagesize(APP_ROOT . '/assets/img/' . $ph) ?: [0, 0]; ?>
+                    <img src="<?= e(img_url($ph)) ?>" alt="Foto akad nikah <?= $i + 1 ?>"<?= $dim[0] ? ' width="' . (int) $dim[0] . '" height="' . (int) $dim[1] . '"' : '' ?> loading="lazy" decoding="async">
                 </a>
             <?php endforeach; ?>
         </div>
