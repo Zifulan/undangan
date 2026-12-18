@@ -66,6 +66,10 @@ $gcal = 'https://calendar.google.com/calendar/render?' . http_build_query([
 // Mode "setelah akad": otomatis mulai hari berikutnya. Admin bisa melihat pratinjaunya dengan ?pasca=1.
 $after = time() > strtotime(date('Y-m-d 23:59:59', $startTs))
     || (!empty($_GET['pasca']) && !empty($_SESSION['admin']));
+// Admin bisa melihat tampilan undangan lama dengan ?pra=1 (untuk pengecekan).
+if (!empty($_GET['pra']) && !empty($_SESSION['admin'])) {
+    $after = false;
+}
 // Foto hari-H: taruh file .jpg/.webp/.png di assets/img/akad/ (urut sesuai nama file).
 $akadPhotos = [];
 if ($after) {
@@ -97,12 +101,18 @@ foreach ($akadPhotos as $i => $ph) {
     ];
 }
 
+// Tampilan "kenangan": setelah akad, halaman berubah dari undangan menjadi ucapan terima kasih + foto.
+// Mode atur bunga (admin) tetap menampilkan semua bagian supaya bisa diedit.
+$recap = $after && !$editing;
+
 $G = $c['groom'];
 $B = $c['bride'];
 $sealText  = mb_substr($G['nickname'], 0, 1) . '&' . mb_substr($B['nickname'], 0, 1); // "F&G"
 
-$pageTitle = 'Undangan ' . $ev['name'] . ' ' . $c['title'];
-$pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
+$pageTitle = $recap ? 'Terima Kasih · ' . $ev['name'] . ' ' . $c['title'] : 'Undangan ' . $ev['name'] . ' ' . $c['title'];
+$pageDesc  = $recap
+    ? 'Alhamdulillah, akad nikah kami telah berlangsung · ' . tanggal_id($ev['start']) . ' · ' . $ev['venue']
+    : tanggal_id($ev['start']) . ' · ' . $ev['venue'];
 ?>
 <!doctype html>
 <html lang="id">
@@ -119,7 +129,7 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
     <meta property="og:description" content="<?= e($pageDesc) ?>">
     <meta property="og:image" content="<?= e(rtrim((string) ($c['site_url'] ?? base_url()), '/') . '/' . img_url('og.jpg')) ?>">
     <meta property="og:image:type" content="image/jpeg">
-    <meta property="og:image:alt" content="Undangan akad nikah <?= e($G['nickname']) ?> &amp; <?= e($B['nickname']) ?>, <?= e(tanggal_id($ev['start'])) ?>">
+    <meta property="og:image:alt" content="<?= $recap ? 'Kenangan' : 'Undangan' ?> akad nikah <?= e($G['nickname']) ?> &amp; <?= e($B['nickname']) ?>, <?= e(tanggal_id($ev['start'])) ?>">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
@@ -129,7 +139,7 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=50">
+    <link rel="stylesheet" href="assets/css/style.css?v=51">
     <noscript><style>.reveal,.words .w{opacity:1;transform:none;filter:none}body.is-locked{overflow:auto;height:auto}.cover-hint{display:none}</style></noscript>
 </head>
 <body class="<?= $editing ? 'is-editing' : 'is-locked' ?>">
@@ -138,12 +148,12 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
 <main id="main">
 
 <!-- ============ PEMBUKA: AMPLOP (tertutup → terbuka, tetap di halaman) ============ -->
-<section class="cover stage<?= $editing ? ' is-opening is-open' : '' ?>" id="cover" aria-label="Undangan">
+<section class="cover stage<?= $editing ? ' is-opening is-open' : '' ?>" id="cover" aria-label="<?= $recap ? 'Pembuka' : 'Undangan' ?>">
     <div class="cover-inner">
         <div class="stage-top">
             <div class="recipient">
-                <p class="caps">Kepada Yth.</p>
-                <p class="recipient-name"><?= $guest !== '' ? e($guest) : 'Tamu Undangan' ?></p>
+                <p class="caps"><?= $recap ? 'Untuk' : 'Kepada Yth.' ?></p>
+                <p class="recipient-name"><?= $guest !== '' ? e($guest) : ($recap ? 'Keluarga &amp; Sahabat' : 'Tamu Undangan') ?></p>
             </div>
             <p class="arabic arabic-bismillah" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
         </div>
@@ -153,7 +163,11 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
             <div class="env-back"></div>
             <div class="env-card">
                 <span class="cc cc-tl"><svg class="card-corner" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 30 V9 Q3 3 9 3 H30 M8 22 Q8 8 22 8 M12 15 q3 -3 6 0 q-3 3 -6 0z M30 3 q4 0 4 4 M3 30 q0 4 4 4"/></svg></span><span class="cc cc-tr"><svg class="card-corner" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 30 V9 Q3 3 9 3 H30 M8 22 Q8 8 22 8 M12 15 q3 -3 6 0 q-3 3 -6 0z M30 3 q4 0 4 4 M3 30 q0 4 4 4"/></svg></span><span class="cc cc-bl"><svg class="card-corner" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 30 V9 Q3 3 9 3 H30 M8 22 Q8 8 22 8 M12 15 q3 -3 6 0 q-3 3 -6 0z M30 3 q4 0 4 4 M3 30 q0 4 4 4"/></svg></span><span class="cc cc-br"><svg class="card-corner" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 30 V9 Q3 3 9 3 H30 M8 22 Q8 8 22 8 M12 15 q3 -3 6 0 q-3 3 -6 0z M30 3 q4 0 4 4 M3 30 q0 4 4 4"/></svg></span>
+                <?php if ($recap): ?>
+                <p class="std" aria-label="Terima Kasih"><span class="script std-w">Terima</span><span class="script std-w">Kasih</span></p>
+                <?php else: ?>
                 <p class="std" aria-label="Save the Date"><span class="script std-w">Save</span><span class="caps std-the">the</span><span class="script std-w">Date</span></p>
+                <?php endif; ?>
                 <h1 class="caps card-names"><?= e($G['nickname']) ?> &amp; <?= e($B['nickname']) ?></h1>
                 <svg class="card-rule" viewBox="0 0 160 14" aria-hidden="true"><path d="M4 7 H62 M98 7 H156"/><path class="r-heart" d="M80 12 c-6 -4 -9 -6 -9 -9 c0 -2.4 3.4 -3.4 5 -1 l4 3 l4 -3 c1.6 -2.4 5 -1.4 5 1 c0 3 -3 5 -9 9z"/><circle cx="66" cy="7" r="1.6"/><circle cx="94" cy="7" r="1.6"/></svg>
                 <p class="caps caps-xs card-date"><?= e(date('d . m . Y', $startTs)) ?></p>
@@ -176,7 +190,7 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
                 <path class="pk-edge" d="M0 0 L50 52 L100 0"/>
             </svg>
             <div class="env-flap-wrap"><div class="env-flap"></div></div>
-            <button type="button" class="env-seal" id="openInvitation" aria-label="Buka undangan">
+            <button type="button" class="env-seal" id="openInvitation" aria-label="<?= $recap ? 'Buka amplop' : 'Buka undangan' ?>">
                 <?= wax_seal_img($sealText, 'wine') ?>
             </button>
         </div>
@@ -278,6 +292,10 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
         <?= doodle('rings', 'dd-inline reveal') ?>
         <h2 class="script section-script words reveal"><?= e($ev['name']) ?></h2>
 
+        <?php if ($recap): ?>
+        <p class="event-memory reveal"><?= e(tanggal_id($ev['start'])) ?><br><?= e($ev['venue']) ?></p>
+        <p class="script countdown-done reveal">Alhamdulillah, telah sah</p>
+        <?php else: ?>
         <div class="event-grid">
             <div class="calendar-wrap reveal"><?= flowers_layer('calendar') ?><?= doodle_calendar($startTs) ?></div>
 
@@ -314,8 +332,10 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
             <a class="cal-alt" id="calAlt" href="kalender.php">iPhone / Outlook? Unduh file kalender</a>
         </div>
         <?php endif; ?>
+        <?php endif; ?>
     </section>
 
+    <?php if (!$recap): ?>
     <!-- ============ LOKASI ============ -->
     <section class="section paper location" id="lokasi">
         <?= flowers_layer('lokasi') ?>
@@ -341,6 +361,7 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
             <a class="btn btn-outline" href="<?= e($ev['waze_url']) ?>" target="_blank" rel="noopener">Waze</a>
         </div>
     </section>
+    <?php endif; ?>
 
     <!-- ============ RSVP & UCAPAN ============ -->
     <section class="section paper rsvp" id="rsvp">
@@ -366,7 +387,7 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
             <h2 class="script section-script"><?= $after ? 'Terima Kasih' : 'Konfirmasi' ?></h2>
 
             <?php if ($after): ?>
-                <p class="muted after-note">Konfirmasi kehadiran sudah ditutup. Terima kasih untuk setiap doa dan ucapan yang sudah dikirimkan — semuanya kami baca dengan bahagia.</p>
+                <p class="muted after-note"><?= $recap ? 'Terima kasih untuk setiap doa, ucapan, dan kehadiran Anda — semuanya kami baca dan kenang dengan bahagia.' : 'Konfirmasi kehadiran sudah ditutup. Terima kasih untuk setiap doa dan ucapan yang sudah dikirimkan — semuanya kami baca dengan bahagia.' ?></p>
             <?php elseif (!$dbReady): ?>
                 <p class="notice">Formulir konfirmasi sedang disiapkan. Silakan kembali beberapa saat lagi.</p>
             <?php else: ?>
@@ -426,7 +447,7 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
                     <li class="wish<?= !empty($w['pinned']) ? ' is-pinned' : '' ?>">
                         <div class="wish-head">
                             <strong><?= e($w['name']) ?></strong>
-                            <span class="badge"><?= e(attendance_label($w['attendance'])) ?></span>
+                            <?php if (!$recap): ?><span class="badge"><?= e(attendance_label($w['attendance'])) ?></span><?php endif; ?>
                         </div>
                         <p><?= nl2br(e($w['message'])) ?></p>
                         <time datetime="<?= e(date('c', strtotime($w['created_at']))) ?>"><?= e(waktu_lalu($w['created_at'])) ?></time>
