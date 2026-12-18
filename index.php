@@ -260,7 +260,7 @@ $pageDesc  = $recap
         <?php $bgPhoto = has_img('momen-bg.webp') ? 'momen-bg.webp' : $akadPhotos[0]; ?>
         <div class="moment-bg" style="background-image:url('<?= e(img_url($bgPhoto)) ?>')" aria-hidden="true"></div>
         <h2 class="script section-script words reveal">Momen Akad</h2>
-        <p class="moment-lead reveal">12 Desember 2026 &middot; Masjid Manarul &lsquo;Amal<br>Dari persiapan sampai foto berdua.</p>
+        <p class="moment-lead reveal">12 Desember 2026 &middot; Masjid Manarul &lsquo;Amal<br>Dari persiapan sampai potret pengantin.</p>
         <?php foreach ($akadChapters as $ch): ?>
         <div class="moment-chapter">
             <?php if ($ch['title'] !== ''): ?>
