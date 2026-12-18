@@ -400,6 +400,8 @@
     /* ---------- Lightbox foto akad ---------- */
     var lb = document.getElementById('lightbox');
     var lbLinks = Array.prototype.slice.call(document.querySelectorAll('a[data-lightbox]'));
+    // urutan galeri = urutan foto, bukan urutan kolom di layar
+    lbLinks.sort(function (a, b) { return a.getAttribute('data-i') - b.getAttribute('data-i'); });
     if (lb && lbLinks.length) {
         var lbImg = lb.querySelector('.lb-img');
         var lbCount = lb.querySelector('.lb-count');

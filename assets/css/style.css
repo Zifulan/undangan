@@ -1770,11 +1770,11 @@ p { margin: 0 0 1rem; }
 /* ---------- Setelah akad ---------- */
 .after-note { text-align:center; max-width:30rem; margin:0 auto; line-height:1.7; }
 .moments .section-script { text-align:center; }
-.moment-grid { column-count:2; column-gap:14px; max-width:880px; margin:1.6rem auto 0; padding:0 4px; }
-@media (min-width: 100000px) { .moment-grid { column-count:3; column-gap:22px; } }
-.moment { display:block; break-inside:avoid; margin:0 0 18px; background:#fff; padding:7px 7px 22px; box-shadow:0 6px 18px rgba(74,28,36,.14); }
-.moment:nth-child(odd) { transform:rotate(-1.2deg); }
-.moment:nth-child(even) { transform:rotate(1.1deg); }
+.moment-grid { display:flex; align-items:flex-start; gap:14px; max-width:880px; margin:1.6rem auto 0; padding:0 4px; }
+.moment-col { flex:1; min-width:0; display:flex; flex-direction:column; gap:18px; }
+.moment { display:block; background:#fff; padding:7px 7px 22px; box-shadow:0 6px 18px rgba(74,28,36,.14); }
+.moment.tl { transform:rotate(-1.2deg); }
+.moment.tr { transform:rotate(1.1deg); }
 .moment img { display:block; width:100%; height:auto; }
 
 /* ---------- Bunga amplop: tampil saat terbuka / tertutup saja ---------- */

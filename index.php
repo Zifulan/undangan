@@ -74,6 +74,28 @@ if ($after) {
     }
     sort($akadPhotos, SORT_NATURAL);
 }
+// Deskripsi foto (alt text) opsional: assets/img/akad/captions.json {"01.webp": "..."}
+$akadCaps = [];
+if ($akadPhotos) {
+    $capFile = APP_ROOT . '/assets/img/akad/captions.json';
+    $akadCaps = is_file($capFile) ? (json_decode((string) file_get_contents($capFile), true) ?: []) : [];
+}
+// Susun jadi 2 kolom tanpa memotong foto: tiap foto (berurutan) masuk ke kolom yang lebih pendek,
+// jadi urutan cerita tetap terbaca dari atas ke bawah, kiri-kanan.
+$akadCols = [[], []];
+$akadColH = [0.0, 0.0];
+foreach ($akadPhotos as $i => $ph) {
+    $dim = @getimagesize(APP_ROOT . '/assets/img/' . $ph) ?: [0, 0];
+    $k = $akadColH[1] < $akadColH[0] ? 1 : 0;
+    $akadColH[$k] += ($dim[0] ? $dim[1] / $dim[0] : 0.75) + 0.2;
+    $akadCols[$k][] = [
+        'i'   => $i,
+        'src' => $ph,
+        'w'   => (int) $dim[0],
+        'h'   => (int) $dim[1],
+        'alt' => (string) ($akadCaps[basename($ph)] ?? ('Foto akad nikah ' . ($i + 1))),
+    ];
+}
 
 $G = $c['groom'];
 $B = $c['bride'];
@@ -107,7 +129,7 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=46">
+    <link rel="stylesheet" href="assets/css/style.css?v=47">
     <noscript><style>.reveal,.words .w{opacity:1;transform:none;filter:none}body.is-locked{overflow:auto;height:auto}.cover-hint{display:none}</style></noscript>
 </head>
 <body class="<?= $editing ? 'is-editing' : 'is-locked' ?>">
@@ -194,11 +216,14 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
     <section class="section paper moments" id="momen">
         <h2 class="script section-script words reveal">Momen Akad</h2>
         <div class="moment-grid">
-            <?php foreach ($akadPhotos as $i => $ph): ?>
-                <a class="moment sketch reveal<?= $i % 3 === 1 ? ' tilt-s' : '' ?>" href="<?= e(img_url($ph)) ?>" data-lightbox>
-                    <?php $dim = @getimagesize(APP_ROOT . '/assets/img/' . $ph) ?: [0, 0]; ?>
-                    <img src="<?= e(img_url($ph)) ?>" alt="Foto akad nikah <?= $i + 1 ?>"<?= $dim[0] ? ' width="' . (int) $dim[0] . '" height="' . (int) $dim[1] . '"' : '' ?> loading="lazy" decoding="async">
+            <?php foreach ($akadCols as $col): ?>
+            <div class="moment-col">
+                <?php foreach ($col as $m): ?>
+                <a class="moment sketch reveal <?= $m['i'] % 2 ? 'tr' : 'tl' ?>" href="<?= e(img_url($m['src'])) ?>" data-lightbox data-i="<?= (int) $m['i'] ?>">
+                    <img src="<?= e(img_url($m['src'])) ?>" alt="<?= e($m['alt']) ?>"<?= $m['w'] ? ' width="' . $m['w'] . '" height="' . $m['h'] . '"' : '' ?> loading="lazy" decoding="async">
                 </a>
+                <?php endforeach; ?>
+            </div>
             <?php endforeach; ?>
         </div>
     </section>
@@ -477,6 +502,6 @@ window.FLOWER_EDITOR = <?= json_encode([
 <script src="<?= e('assets/js/flower-editor.js?v=' . filemtime(APP_ROOT . '/assets/js/flower-editor.js')) ?>" defer></script>
 <?php endif; ?>
 <script src="<?= e('assets/js/flowers-anchor.js?v=' . filemtime(APP_ROOT . '/assets/js/flowers-anchor.js')) ?>" defer></script>
-<script src="assets/js/main.js?v=20" defer></script>
+<script src="assets/js/main.js?v=21" defer></script>
 </body>
 </html>
