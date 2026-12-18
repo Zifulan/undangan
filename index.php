@@ -228,7 +228,7 @@ $pageDesc  = $recap
     <?php if ($akadPhotos): ?>
     <!-- ============ MOMEN AKAD (setelah hari-H) ============ -->
     <section class="section paper moments" id="momen">
-        <?php $bgPhoto = in_array('akad/03.webp', $akadPhotos, true) ? 'akad/03.webp' : $akadPhotos[0]; ?>
+        <?php $bgPhoto = has_img('momen-bg.webp') ? 'momen-bg.webp' : $akadPhotos[0]; ?>
         <div class="moment-bg" style="background-image:url('<?= e(img_url($bgPhoto)) ?>')" aria-hidden="true"></div>
         <h2 class="script section-script words reveal">Momen Akad</h2>
         <div class="moment-grid">
