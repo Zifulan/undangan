@@ -84,22 +84,51 @@ if ($akadPhotos) {
     $capFile = APP_ROOT . '/assets/img/akad/captions.json';
     $akadCaps = is_file($capFile) ? (json_decode((string) file_get_contents($capFile), true) ?: []) : [];
 }
-// Susun jadi 2 kolom tanpa memotong foto: tiap foto (berurutan) masuk ke kolom yang lebih pendek,
-// jadi urutan cerita tetap terbaca dari atas ke bawah, kiri-kanan.
-$akadCols = [[], []];
-$akadColH = [0.0, 0.0];
-foreach ($akadPhotos as $i => $ph) {
-    $dim = @getimagesize(APP_ROOT . '/assets/img/' . $ph) ?: [0, 0];
-    $k = $akadColH[1] < $akadColH[0] ? 1 : 0;
-    $akadColH[$k] += ($dim[0] ? $dim[1] / $dim[0] : 0.75) + 0.2;
-    $akadCols[$k][] = [
-        'i'   => $i,
-        'src' => $ph,
-        'w'   => (int) $dim[0],
-        'h'   => (int) $dim[1],
-        'alt' => (string) ($akadCaps[basename($ph)] ?? ('Foto akad nikah ' . ($i + 1))),
-    ];
+// Jam foto (times.json) dan bab (chapters.json) opsional: galeri jadi lini masa "pagi hari-H",
+// tiap bab punya judul + rentang jam. Tanpa file ini, galeri tetap satu bagian tanpa judul.
+$akadTimes = [];
+$akadChapDef = [];
+if ($akadPhotos) {
+    $tf = APP_ROOT . '/assets/img/akad/times.json';
+    $akadTimes = is_file($tf) ? (json_decode((string) file_get_contents($tf), true) ?: []) : [];
+    $cf = APP_ROOT . '/assets/img/akad/chapters.json';
+    $akadChapDef = is_file($cf) ? (json_decode((string) file_get_contents($cf), true) ?: []) : [];
 }
+// Susun tiap bab jadi 2 kolom tanpa memotong foto: tiap foto (berurutan) masuk ke kolom yang lebih pendek,
+// jadi urutan cerita tetap terbaca dari atas ke bawah, kiri-kanan.
+$akadChapters = [];
+$akadCur = -1;
+foreach ($akadPhotos as $i => $ph) {
+    $base = basename($ph);
+    $starts = false;
+    foreach ($akadChapDef as $d) {
+        if (($d['from'] ?? '') === $base) { $starts = true; $title = (string) ($d['title'] ?? ''); break; }
+    }
+    if ($akadCur < 0 || $starts) {
+        $akadChapters[] = ['title' => $starts ? $title : '', 'cols' => [[], []], 'h' => [0.0, 0.0], 'times' => []];
+        $akadCur++;
+    }
+    $ch =& $akadChapters[$akadCur];
+    $dim = @getimagesize(APP_ROOT . '/assets/img/' . $ph) ?: [0, 0];
+    $k = $ch['h'][1] < $ch['h'][0] ? 1 : 0;
+    $ch['h'][$k] += ($dim[0] ? $dim[1] / $dim[0] : 0.75) + 0.2;
+    $tm = (string) ($akadTimes[$base] ?? '');
+    if ($tm !== '') { $ch['times'][] = $tm; }
+    $ch['cols'][$k][] = [
+        'i'    => $i,
+        'src'  => $ph,
+        'w'    => (int) $dim[0],
+        'h'    => (int) $dim[1],
+        'time' => $tm,
+        'alt'  => (string) ($akadCaps[$base] ?? ('Foto akad nikah ' . ($i + 1))),
+    ];
+    unset($ch);
+}
+foreach ($akadChapters as &$ch) {
+    $t = $ch['times'];
+    $ch['range'] = $t ? (str_replace(':', '.', $t[0]) . (end($t) !== $t[0] ? ' – ' . str_replace(':', '.', end($t)) : '') . ' WIB') : '';
+}
+unset($ch);
 
 // Tampilan "kenangan": setelah akad, halaman berubah dari undangan menjadi ucapan terima kasih + foto.
 // Mode atur bunga (admin) tetap menampilkan semua bagian supaya bisa diedit.
@@ -139,7 +168,7 @@ $pageDesc  = $recap
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=51">
+    <link rel="stylesheet" href="assets/css/style.css?v=52">
     <noscript><style>.reveal,.words .w{opacity:1;transform:none;filter:none}body.is-locked{overflow:auto;height:auto}.cover-hint{display:none}</style></noscript>
 </head>
 <body class="<?= $editing ? 'is-editing' : 'is-locked' ?>">
@@ -231,17 +260,28 @@ $pageDesc  = $recap
         <?php $bgPhoto = has_img('momen-bg.webp') ? 'momen-bg.webp' : $akadPhotos[0]; ?>
         <div class="moment-bg" style="background-image:url('<?= e(img_url($bgPhoto)) ?>')" aria-hidden="true"></div>
         <h2 class="script section-script words reveal">Momen Akad</h2>
-        <div class="moment-grid">
-            <?php foreach ($akadCols as $col): ?>
-            <div class="moment-col">
-                <?php foreach ($col as $m): ?>
-                <a class="moment sketch reveal <?= $m['i'] % 2 ? 'tr' : 'tl' ?>" href="<?= e(img_url($m['src'])) ?>" data-lightbox data-i="<?= (int) $m['i'] ?>">
-                    <img src="<?= e(img_url($m['src'])) ?>" alt="<?= e($m['alt']) ?>"<?= $m['w'] ? ' width="' . $m['w'] . '" height="' . $m['h'] . '"' : '' ?> loading="lazy" decoding="async">
-                </a>
+        <p class="moment-lead reveal">12 Desember 2026 &middot; Masjid Manarul &lsquo;Amal<br>Dari persiapan sampai foto berdua.</p>
+        <?php foreach ($akadChapters as $ch): ?>
+        <div class="moment-chapter">
+            <?php if ($ch['title'] !== ''): ?>
+            <header class="moment-head reveal">
+                <?php if ($ch['range'] !== ''): ?><span class="moment-time"><?= e($ch['range']) ?></span><?php endif; ?>
+                <h3 class="moment-title"><?= e($ch['title']) ?></h3>
+            </header>
+            <?php endif; ?>
+            <div class="moment-grid">
+                <?php foreach ($ch['cols'] as $col): ?>
+                <div class="moment-col">
+                    <?php foreach ($col as $m): ?>
+                    <a class="moment sketch reveal <?= $m['i'] % 2 ? 'tr' : 'tl' ?>" href="<?= e(img_url($m['src'])) ?>" data-lightbox data-i="<?= (int) $m['i'] ?>"<?= $m['time'] !== '' ? ' data-time="' . e(str_replace(':', '.', $m['time'])) . '"' : '' ?>>
+                        <img src="<?= e(img_url($m['src'])) ?>" alt="<?= e($m['alt']) ?>"<?= $m['w'] ? ' width="' . $m['w'] . '" height="' . $m['h'] . '"' : '' ?> loading="lazy" decoding="async">
+                    </a>
+                    <?php endforeach; ?>
+                </div>
                 <?php endforeach; ?>
             </div>
-            <?php endforeach; ?>
         </div>
+        <?php endforeach; ?>
     </section>
 
     <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Galeri foto" hidden>
@@ -525,6 +565,6 @@ window.FLOWER_EDITOR = <?= json_encode([
 <script src="<?= e('assets/js/flower-editor.js?v=' . filemtime(APP_ROOT . '/assets/js/flower-editor.js')) ?>" defer></script>
 <?php endif; ?>
 <script src="<?= e('assets/js/flowers-anchor.js?v=' . filemtime(APP_ROOT . '/assets/js/flowers-anchor.js')) ?>" defer></script>
-<script src="assets/js/main.js?v=21" defer></script>
+<script src="assets/js/main.js?v=22" defer></script>
 </body>
 </html>
