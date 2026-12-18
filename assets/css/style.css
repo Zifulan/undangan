@@ -1770,11 +1770,11 @@ p { margin: 0 0 1rem; }
 /* ---------- Setelah akad ---------- */
 .after-note { text-align:center; max-width:30rem; margin:0 auto; line-height:1.7; }
 .moments .section-script { text-align:center; }
-.moment-grid { column-count:2; column-gap:14px; max-width:880px; margin:1.6rem auto 0; padding:0 4px; }
-@media (min-width: 100000px) { .moment-grid { column-count:3; column-gap:22px; } }
-.moment { display:block; break-inside:avoid; margin:0 0 18px; background:#fff; padding:7px 7px 22px; box-shadow:0 6px 18px rgba(74,28,36,.14); }
-.moment:nth-child(odd) { transform:rotate(-1.2deg); }
-.moment:nth-child(even) { transform:rotate(1.1deg); }
+.moment-grid { display:flex; align-items:flex-start; gap:14px; max-width:880px; margin:1.6rem auto 0; padding:0 4px; }
+.moment-col { flex:1; min-width:0; display:flex; flex-direction:column; gap:18px; }
+.moment { display:block; background:#fff; padding:7px 7px 22px; box-shadow:0 6px 18px rgba(74,28,36,.14); }
+.moment.tl { transform:rotate(-1.2deg); }
+.moment.tr { transform:rotate(1.1deg); }
 .moment img { display:block; width:100%; height:auto; }
 
 /* ---------- Bunga amplop: tampil saat terbuka / tertutup saja ---------- */
@@ -1859,3 +1859,13 @@ p { margin: 0 0 1rem; }
 /* fokus keyboard yang terlihat */
 .moment:focus-visible { outline: 3px solid var(--wine); outline-offset: 4px; }
 .lb-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Momen Akad: foto papan akrilik dari dekat, diburamkan dan dipudarkan sebagai latar judul */
+.moment-bg {
+    position: absolute; left: 0; right: 0; top: 0; height: 270px; z-index: -1; pointer-events: none;
+    background-position: 50% 42%; background-size: 170% auto; background-repeat: no-repeat;
+    filter: blur(6px) brightness(1.2) saturate(.9);
+    opacity: .32;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 30%, #000 55%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 30%, #000 55%, transparent 100%);
+}
