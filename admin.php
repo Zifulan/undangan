@@ -269,6 +269,7 @@ if ($authed) {
         .add-row { display:flex; flex-wrap:wrap; gap:.6rem; align-items:flex-end; justify-content:space-between; margin:.6rem 0 1rem; }
         .add-row label { display:flex; flex-direction:column; gap:.25rem; font-size:.85rem; flex:1; min-width:200px; }
         .add-row input { padding:.5rem .6rem; border:1px solid var(--line); font:inherit; }
+        .sortlabel { align-self:center; font-size:.82rem; color:var(--ink); }
         .gfilter { display:flex; flex-wrap:wrap; gap:.4rem; margin:0 0 .9rem; }
         .chip-wrap { display:inline-flex; align-items:center; border:1px solid var(--line); border-radius:999px; background:#fff; }
         .chip { border:1px solid var(--line); border-radius:999px; background:#fff; padding:.35rem .75rem; font:inherit; font-size:.82rem; cursor:pointer; color:var(--espresso); }
@@ -411,18 +412,25 @@ if ($authed) {
                     <?php endforeach; ?>
                 </div>
 
+                <div class="gfilter" id="sortbar" title="Urutkan daftar tamu">
+                    <span class="sortlabel">Urutkan:</span>
+                    <button type="button" class="chip is-on" data-sort="idx">Urutan awal</button>
+                    <button type="button" class="chip" data-sort="lastopen">🕒 Terakhir dibuka</button>
+                    <button type="button" class="chip" data-sort="opens">👀 Paling sering dibuka</button>
+                </div>
+
                 <div class="table-wrap">
                     <table class="glist cards">
                         <thead><tr><th>Nama</th><th>Status</th><th>Grup</th><th>Link</th><th>Kirim</th><th></th></tr></thead>
                         <tbody>
-                        <?php foreach ($guestList as $g):
+                        <?php foreach ($guestList as $gi => $g):
                             $gn   = (string) ($g['group_name'] ?? '');
                             $link = $siteUrl . '/?u=' . $g['code'];
                             $vars = ['{nama}' => $g['name'], '{link}' => $link] + $waVars;
                             $msgs = array_map(fn($t) => strtr((string) $t, $vars), $waTemplates);
                         ?>
                             <?php $S = $gStatus[$g['id']]; ?>
-                            <tr data-group="<?= e($gn) ?>" data-status="<?= $S['st'] ?>" data-gstyle="<?= e($groupStyles[$gn] ?? '') ?>" data-id="<?= (int) $g['id'] ?>">
+                            <tr data-group="<?= e($gn) ?>" data-status="<?= $S['st'] ?>" data-gstyle="<?= e($groupStyles[$gn] ?? '') ?>" data-id="<?= (int) $g['id'] ?>" data-idx="<?= (int) $gi ?>" data-lastopen="<?= $g['last_open_at'] ? (int) strtotime((string) $g['last_open_at']) : 0 ?>" data-opens="<?= (int) $g['open_count'] ?>">
                                 <td data-label="Nama"><b><?= e($g['name']) ?></b>
                                     <form method="post" class="pset" title="Jumlah orang yang diundang">
                                         <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
@@ -570,6 +578,26 @@ document.querySelectorAll('#sfilter .chip').forEach(function (c) {
         document.querySelectorAll('.glist tbody tr').forEach(function (tr) { tr.classList.toggle('sgone', f !== '*' && tr.dataset.status !== f); });
     });
 });
+// Urutkan daftar tamu: urutan awal, terakhir dibuka, atau paling sering dibuka (pilihan diingat di browser ini).
+(function () {
+    var bar = document.getElementById('sortbar'), body = document.querySelector('.glist tbody');
+    if (!bar || !body) return;
+    var by = {
+        idx: function (a, b) { return a.dataset.idx - b.dataset.idx; },
+        lastopen: function (a, b) { return (b.dataset.lastopen - a.dataset.lastopen) || (a.dataset.idx - b.dataset.idx); },
+        opens: function (a, b) { return (b.dataset.opens - a.dataset.opens) || (b.dataset.lastopen - a.dataset.lastopen) || (a.dataset.idx - b.dataset.idx); }
+    };
+    function apply(k) {
+        if (!by[k]) k = 'idx';
+        Array.prototype.slice.call(body.querySelectorAll('tr')).sort(by[k]).forEach(function (tr) { body.appendChild(tr); });
+        bar.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('is-on', c.dataset.sort === k); });
+        try { localStorage.setItem('guestSort', k); } catch (e) {}
+    }
+    bar.querySelectorAll('.chip').forEach(function (c) { c.addEventListener('click', function () { apply(c.dataset.sort); }); });
+    var saved = 'idx';
+    try { saved = localStorage.getItem('guestSort') || 'idx'; } catch (e) {}
+    if (saved !== 'idx') apply(saved);
+})();
 // Tandai "terkirim" otomatis saat link/pesan disalin atau tombol Kirim WA ditekan.
 var CSRF = <?= json_encode(csrf_token()) ?>;
 var markSent = function (tr, undo) {
