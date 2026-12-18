@@ -70,62 +70,88 @@ $after = time() > strtotime(date('Y-m-d 23:59:59', $startTs))
 if (!empty($_GET['pra']) && !empty($_SESSION['admin'])) {
     $after = false;
 }
-// Foto hari-H: taruh file .jpg/.webp/.png di assets/img/akad/ (urut sesuai nama file).
-$akadPhotos = [];
-if ($after) {
-    foreach (glob(APP_ROOT . '/assets/img/akad/*.{jpg,jpeg,JPG,JPEG,webp,png}', GLOB_BRACE) ?: [] as $f) {
-        $akadPhotos[] = 'akad/' . basename($f);
-    }
-    sort($akadPhotos, SORT_NATURAL);
-}
-// Deskripsi foto (alt text) opsional: assets/img/akad/captions.json {"01.webp": "..."}
-$akadCaps = [];
-if ($akadPhotos) {
-    $capFile = APP_ROOT . '/assets/img/akad/captions.json';
-    $akadCaps = is_file($capFile) ? (json_decode((string) file_get_contents($capFile), true) ?: []) : [];
-}
-// Jam foto (times.json) dan bab (chapters.json) opsional: galeri jadi lini masa "pagi hari-H",
-// tiap bab punya judul + rentang jam. Tanpa file ini, galeri tetap satu bagian tanpa judul.
-$akadTimes = [];
+// Foto hari-H: taruh file .jpg/.webp/.png di assets/img/akad/ (urut sesuai jam, lalu nama file).
+// Opsional di folder yang sama: captions.json (alt text), times.json (jam foto), chapters.json (bab lini masa).
+// Foto yang dipilih admin dari Arsip Foto (data/gallery-picks.json) ikut digabung menurut jamnya.
+require_once APP_ROOT . '/includes/gallery.php';
+$akadItems = [];
 $akadChapDef = [];
-if ($akadPhotos) {
-    $tf = APP_ROOT . '/assets/img/akad/times.json';
-    $akadTimes = is_file($tf) ? (json_decode((string) file_get_contents($tf), true) ?: []) : [];
-    $cf = APP_ROOT . '/assets/img/akad/chapters.json';
-    $akadChapDef = is_file($cf) ? (json_decode((string) file_get_contents($cf), true) ?: []) : [];
+if ($after) {
+    $readJson = static function (string $name): array {
+        $f = APP_ROOT . '/assets/img/akad/' . $name;
+        return is_file($f) ? (json_decode((string) file_get_contents($f), true) ?: []) : [];
+    };
+    $akadCaps = $readJson('captions.json');
+    $akadTimes = $readJson('times.json');
+    $akadChapDef = $readJson('chapters.json');
+    $files = [];
+    foreach (glob(APP_ROOT . '/assets/img/akad/*.{jpg,jpeg,JPG,JPEG,webp,png}', GLOB_BRACE) ?: [] as $f) {
+        $files[] = basename($f);
+    }
+    sort($files, SORT_NATURAL);
+    foreach ($files as $b) {
+        $akadItems[] = ['src' => 'akad/' . $b, 'time' => (string) ($akadTimes[$b] ?? ''), 'alt' => (string) ($akadCaps[$b] ?? '')];
+    }
+    foreach (gallery_picks_read() as $pk) {
+        $f = (string) ($pk['f'] ?? '');
+        if (!preg_match('/^(sony|iph|pov)_[A-Za-z0-9_]{1,40}$/', $f) || !is_file(gallery_pick_public_path($f))) {
+            continue;
+        }
+        $t = substr((string) ($pk['t'] ?? ''), 0, 5);
+        $akadItems[] = [
+            'src'  => 'up/g-' . $f . '.jpg',
+            'time' => $t,
+            'alt'  => trim((string) ($pk['cap'] ?? '')) !== '' ? (string) $pk['cap'] : ($t !== '' ? 'Foto pukul ' . str_replace(':', '.', $t) : ''),
+        ];
+    }
+    // Urut jam; foto tanpa jam ikut jam foto sebelumnya. usort stabil di PHP 8.
+    $last = '';
+    foreach ($akadItems as $k => $it) {
+        if ($it['time'] !== '') { $last = $it['time']; }
+        $akadItems[$k]['key'] = $last;
+    }
+    usort($akadItems, static fn (array $a, array $b): int => strcmp($a['key'], $b['key']));
 }
+$akadPhotos = array_column($akadItems, 'src');
+
+// Awal tiap bab (menurut jam foto pertamanya) dari chapters.json.
+$akadStarts = [];
+foreach ($akadChapDef as $d) {
+    $t = (string) ($akadTimes[$d['from'] ?? ''] ?? '');
+    if ($t !== '') { $akadStarts[] = [$t, (string) ($d['title'] ?? '')]; }
+}
+usort($akadStarts, static fn (array $a, array $b): int => strcmp($a[0], $b[0]));
+
 // Susun tiap bab jadi 2 kolom tanpa memotong foto: tiap foto (berurutan) masuk ke kolom yang lebih pendek,
 // jadi urutan cerita tetap terbaca dari atas ke bawah, kiri-kanan.
 $akadChapters = [];
-$akadCur = -1;
-foreach ($akadPhotos as $i => $ph) {
-    $base = basename($ph);
-    $starts = false;
-    foreach ($akadChapDef as $d) {
-        if (($d['from'] ?? '') === $base) { $starts = true; $title = (string) ($d['title'] ?? ''); break; }
+foreach ($akadItems as $i => $it) {
+    $ci = 0;
+    foreach ($akadStarts as $n => $st) {
+        if ($it['key'] >= $st[0]) { $ci = $n; }
     }
-    if ($akadCur < 0 || $starts) {
-        $akadChapters[] = ['title' => $starts ? $title : '', 'cols' => [[], []], 'h' => [0.0, 0.0], 'times' => []];
-        $akadCur++;
+    if (!isset($akadChapters[$ci])) {
+        $akadChapters[$ci] = ['title' => $akadStarts[$ci][1] ?? '', 'cols' => [[], []], 'h' => [0.0, 0.0], 'times' => []];
     }
-    $ch =& $akadChapters[$akadCur];
-    $dim = @getimagesize(APP_ROOT . '/assets/img/' . $ph) ?: [0, 0];
+    $ch =& $akadChapters[$ci];
+    $dim = @getimagesize(APP_ROOT . '/assets/img/' . $it['src']) ?: [0, 0];
     $k = $ch['h'][1] < $ch['h'][0] ? 1 : 0;
     $ch['h'][$k] += ($dim[0] ? $dim[1] / $dim[0] : 0.75) + 0.2;
-    $tm = (string) ($akadTimes[$base] ?? '');
-    if ($tm !== '') { $ch['times'][] = $tm; }
+    if ($it['time'] !== '') { $ch['times'][] = $it['time']; }
     $ch['cols'][$k][] = [
         'i'    => $i,
-        'src'  => $ph,
+        'src'  => $it['src'],
         'w'    => (int) $dim[0],
         'h'    => (int) $dim[1],
-        'time' => $tm,
-        'alt'  => (string) ($akadCaps[$base] ?? ('Foto akad nikah ' . ($i + 1))),
+        'time' => $it['time'],
+        'alt'  => $it['alt'] !== '' ? $it['alt'] : 'Foto akad nikah ' . ($i + 1),
     ];
     unset($ch);
 }
+ksort($akadChapters);
 foreach ($akadChapters as &$ch) {
     $t = $ch['times'];
+    sort($t);
     $ch['range'] = $t ? (str_replace(':', '.', $t[0]) . (end($t) !== $t[0] ? ' – ' . str_replace(':', '.', end($t)) : '') . ' WIB') : '';
 }
 unset($ch);
