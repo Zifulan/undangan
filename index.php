@@ -72,45 +72,17 @@ if (!empty($_GET['pra']) && !empty($_SESSION['admin'])) {
 }
 // Foto hari-H: taruh file .jpg/.webp/.png di assets/img/akad/ (urut sesuai jam, lalu nama file).
 // Opsional di folder yang sama: captions.json (alt text), times.json (jam foto), chapters.json (bab lini masa).
-// Foto yang dipilih admin dari Arsip Foto (data/gallery-picks.json) ikut digabung menurut jamnya.
+// Foto yang dipilih admin dari Arsip Foto, serta foto yang disembunyikan / diberi keterangan lewat
+// halaman Atur Galeri, digabung di includes/gallery.php (disimpan di server, tidak masuk git).
 require_once APP_ROOT . '/includes/gallery.php';
 $akadItems = [];
 $akadChapDef = [];
+$akadTimes = [];
 if ($after) {
-    $readJson = static function (string $name): array {
-        $f = APP_ROOT . '/assets/img/akad/' . $name;
-        return is_file($f) ? (json_decode((string) file_get_contents($f), true) ?: []) : [];
-    };
-    $akadCaps = $readJson('captions.json');
-    $akadTimes = $readJson('times.json');
-    $akadChapDef = $readJson('chapters.json');
-    $files = [];
-    foreach (glob(APP_ROOT . '/assets/img/akad/*.{jpg,jpeg,JPG,JPEG,webp,png}', GLOB_BRACE) ?: [] as $f) {
-        $files[] = basename($f);
-    }
-    sort($files, SORT_NATURAL);
-    foreach ($files as $b) {
-        $akadItems[] = ['src' => 'akad/' . $b, 'time' => (string) ($akadTimes[$b] ?? ''), 'alt' => (string) ($akadCaps[$b] ?? '')];
-    }
-    foreach (gallery_picks_read() as $pk) {
-        $f = (string) ($pk['f'] ?? '');
-        if (!preg_match('/^(sony|iph|pov)_[A-Za-z0-9_]{1,40}$/', $f) || !is_file(gallery_pick_public_path($f))) {
-            continue;
-        }
-        $t = substr((string) ($pk['t'] ?? ''), 0, 5);
-        $akadItems[] = [
-            'src'  => 'up/g-' . $f . '.jpg',
-            'time' => $t,
-            'alt'  => trim((string) ($pk['cap'] ?? '')) !== '' ? (string) $pk['cap'] : ($t !== '' ? 'Foto pukul ' . str_replace(':', '.', $t) : ''),
-        ];
-    }
-    // Urut jam; foto tanpa jam ikut jam foto sebelumnya. usort stabil di PHP 8.
-    $last = '';
-    foreach ($akadItems as $k => $it) {
-        if ($it['time'] !== '') { $last = $it['time']; }
-        $akadItems[$k]['key'] = $last;
-    }
-    usort($akadItems, static fn (array $a, array $b): int => strcmp($a['key'], $b['key']));
+    $akadG = gallery_collect(true);
+    $akadItems = $akadG['items'];
+    $akadChapDef = $akadG['chapters'];
+    $akadTimes = $akadG['times'];
 }
 $akadPhotos = array_column($akadItems, 'src');
 

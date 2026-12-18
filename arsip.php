@@ -102,7 +102,7 @@ h1 { margin:0; font-size:1.5rem; color:var(--wine); font-weight:600; letter-spac
             <h1>Arsip Foto · 12 Desember 2026</h1>
             <p class="sub"><?= count($photos) ?> foto, urut sesuai jam pengambilan (WIB). Halaman ini hanya terbuka setelah login admin.</p>
         </div>
-        <a class="btn" href="admin.php">&larr; Admin</a>
+        <span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="galeri-atur.php">Atur Galeri</a><a class="btn" href="admin.php">&larr; Admin</a></span>
     </header>
 
 <?php if ($photos): ?>
