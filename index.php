@@ -291,6 +291,7 @@ $pageDesc  = $recap
     </div>
     <?php endif; ?>
 
+    <?php if (!$recap): /* Perkenalan mempelai & orang tua hanya relevan untuk undangan; nama tetap ada di sampul & penutup. */ ?>
     <!-- ============ MEMPELAI ============ -->
     <section class="section wine couple" id="mempelai">
         <?= flowers_layer('mempelai') ?>
@@ -321,11 +322,12 @@ $pageDesc  = $recap
             </article>
         </div>
     </section>
-
+    <?php endif; ?>
 
     <!-- ============ AKAD NIKAH ============ -->
     <section class="section wine event" id="acara">
         <?= flowers_layer('acara') ?>
+        <?= $recap ? wave_edge('top', 1) : '' ?>
         <?= wave_edge('bottom', 4) ?>
         <?= doodle('rings', 'dd-inline reveal') ?>
         <h2 class="script section-script words reveal"><?= e($ev['name']) ?></h2>
