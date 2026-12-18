@@ -6,6 +6,7 @@ declare(strict_types=1);
  * Berkas ada di data/arsip/ (tidak bisa dibuka langsung) dan disajikan lewat arsip-foto.php.
  */
 require __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/gallery.php';
 
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
@@ -17,6 +18,11 @@ if (empty($_SESSION['admin'])) {
 
 $idxFile = APP_ROOT . '/data/arsip/index.json';
 $photos  = is_file($idxFile) ? (json_decode((string) file_get_contents($idxFile), true) ?: []) : [];
+
+$picks = [];
+foreach (gallery_picks_read() as $pk) {
+    $picks[(string) ($pk['f'] ?? '')] = (string) ($pk['cap'] ?? '');
+}
 
 // Kelompokkan per 10 menit: "08:40"
 $groups = [];
@@ -61,6 +67,22 @@ h1 { margin:0; font-size:1.5rem; color:var(--wine); font-weight:600; letter-spac
 .ph a:focus-visible { outline:3px solid var(--wine); outline-offset:2px; }
 .ph figcaption { margin-top:3px; font-size:.74rem; color:var(--ink-soft); font-family:ui-monospace,Menlo,Consolas,monospace; display:flex; justify-content:space-between; gap:6px; }
 @media (max-width:600px) { .ph { flex-basis:calc(var(--b) * .6); } }
+.ph { position:relative; }
+.pk { position:absolute; top:6px; right:6px; z-index:2; width:34px; height:34px; border-radius:50%; border:2px solid #fff; background:rgba(40,14,20,.45); color:#fff; font-size:1.1rem; line-height:1; cursor:pointer; padding:0; box-shadow:0 1px 4px rgba(0,0,0,.35); }
+.pk[aria-pressed=true] { background:var(--wine); }
+.pk:focus-visible { outline:3px solid var(--wine); outline-offset:2px; }
+.ph.picked a { outline:3px solid var(--wine); outline-offset:-3px; }
+.only-picked .ph:not(.picked) { display:none; }
+.only-picked .block:not(:has(.picked)) { display:none; }
+.tools { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:12px; font-size:.92rem; color:var(--ink-soft); }
+.tools button { font:inherit; padding:.3rem .85rem; border-radius:999px; border:1px solid var(--wine); background:transparent; color:var(--wine); cursor:pointer; }
+.tools button[aria-pressed=true] { background:var(--wine); color:#fff; }
+.lb-pick { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; width:100%; }
+.lb-pick button { position:static; width:auto; height:auto; border-radius:999px; border:1px solid rgba(255,255,255,.7); background:rgba(0,0,0,.35); color:#fff; font-size:.88rem; padding:.3rem .9rem; }
+.lb-pick button[aria-pressed=true] { background:#fff; color:var(--wine); }
+.lb-pick input { min-width:0; flex:1 1 220px; max-width:420px; padding:.35rem .7rem; border-radius:999px; border:1px solid rgba(255,255,255,.6); background:rgba(255,255,255,.12); color:#fff; font:inherit; font-size:.88rem; }
+.lb-pick input::placeholder { color:rgba(255,255,255,.65); }
+.lb-msg { font-size:.8rem; opacity:.85; min-width:5.5em; }
 .empty { margin:40px 0; color:var(--ink-soft); }
 /* lightbox */
 .lb { position:fixed; inset:0; z-index:50; background:rgba(40,14,20,.96); display:flex; flex-direction:column; align-items:center; justify-content:center; }
@@ -83,6 +105,12 @@ h1 { margin:0; font-size:1.5rem; color:var(--wine); font-weight:600; letter-spac
         <a class="btn" href="admin.php">&larr; Admin</a>
     </header>
 
+<?php if ($photos): ?>
+    <div class="tools">
+        <span><strong id="pickCount"><?= count($picks) ?></strong> foto dipilih untuk galeri</span>
+        <button type="button" id="onlyPicked" aria-pressed="false">Tampilkan yang dipilih saja</button>
+    </div>
+<?php endif; ?>
 <?php if (!$photos): ?>
     <p class="empty">Belum ada foto di arsip. Taruh berkas di <code>data/arsip/</code> bersama <code>index.json</code>.</p>
 <?php else: ?>
@@ -98,10 +126,12 @@ h1 { margin:0; font-size:1.5rem; color:var(--wine); font-weight:600; letter-spac
         <div class="row">
             <?php foreach ($list as $p):
                 $w = (int) ($p['w'] ?? 4); $hh = (int) ($p['h'] ?? 3); $r = $hh > 0 ? $w / $hh : 1.33; ?>
-            <figure class="ph" style="--r:<?= $w ?>/<?= $hh ?>;--g:<?= (int) round($r * 100) ?>;--b:<?= (int) round($r * 170) ?>px">
-                <a href="arsip-foto.php?f=<?= e(rawurlencode($p['f'])) ?>" data-lb data-i="<?= (int) $p['i'] ?>" data-t="<?= e($fmt($p['t'])) ?>" data-n="<?= e($p['n']) ?>" data-f="<?= e($p['f']) ?>">
+            <?php $isPick = array_key_exists($p['f'], $picks); ?>
+            <figure class="ph<?= $isPick ? ' picked' : '' ?>" style="--r:<?= $w ?>/<?= $hh ?>;--g:<?= (int) round($r * 100) ?>;--b:<?= (int) round($r * 170) ?>px">
+                <a href="arsip-foto.php?f=<?= e(rawurlencode($p['f'])) ?>" data-lb data-i="<?= (int) $p['i'] ?>" data-t="<?= e($fmt($p['t'])) ?>" data-n="<?= e($p['n']) ?>" data-f="<?= e($p['f']) ?>" data-cap="<?= e($picks[$p['f']] ?? '') ?>">
                     <img src="arsip-foto.php?f=<?= e(rawurlencode($p['f'])) ?>" width="<?= $w ?>" height="<?= $hh ?>" alt="Foto pukul <?= e($fmt($p['t'])) ?>" loading="lazy" decoding="async">
                 </a>
+                <button type="button" class="pk" data-pk="<?= e($p['f']) ?>" aria-pressed="<?= $isPick ? 'true' : 'false' ?>" aria-label="Pilih untuk galeri (pukul <?= e($fmt($p['t'])) ?>)" title="Pilih untuk galeri"><?= $isPick ? '&#10003;' : '+' ?></button>
                 <figcaption><span><?= e($fmt($p['t'])) ?></span><span><?= e($p['n']) ?></span></figcaption>
             </figure>
             <?php endforeach; ?>
@@ -116,7 +146,14 @@ h1 { margin:0; font-size:1.5rem; color:var(--wine); font-weight:600; letter-spac
     <button type="button" class="lb-prev" aria-label="Sebelumnya">&#8249;</button>
     <img alt="">
     <button type="button" class="lb-next" aria-label="Berikutnya">&#8250;</button>
-    <div class="lb-bar"><span class="lb-cap"></span><a class="lb-dl" href="#" download>Unduh</a></div>
+    <div class="lb-bar">
+        <span class="lb-cap"></span><a class="lb-dl" href="#" download>Unduh</a>
+        <div class="lb-pick">
+            <button type="button" class="lb-pk" aria-pressed="false">Pilih untuk galeri</button>
+            <input type="text" class="lb-capin" maxlength="160" placeholder="Keterangan foto (opsional)" aria-label="Keterangan foto" hidden>
+            <span class="lb-msg" role="status" aria-live="polite"></span>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -126,12 +163,66 @@ h1 { margin:0; font-size:1.5rem; color:var(--wine); font-weight:600; letter-spac
     if (!lb || !links.length) return;
     var img = lb.querySelector('img'), cap = lb.querySelector('.lb-cap'), dl = lb.querySelector('.lb-dl');
     var idx = 0, opener = null, tx = null;
+    var CSRF = <?= json_encode(csrf_token()) ?>;
+    var pkBtn = lb.querySelector('.lb-pk'), capIn = lb.querySelector('.lb-capin'), msg = lb.querySelector('.lb-msg');
+    var countEl = document.getElementById('pickCount');
+    function figOf(a) { return a.closest('.ph'); }
+    function isPicked(a) { return figOf(a).classList.contains('picked'); }
+    function send(action, f, cap) {
+        var fd = new FormData();
+        fd.append('csrf', CSRF); fd.append('action', action); fd.append('f', f); fd.append('cap', cap || '');
+        return fetch('api/arsip-pilih.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (j) { if (!j.ok) throw new Error(j.error || 'Gagal.'); return j; });
+    }
+    function paint(a, picked, count) {
+        var fig = figOf(a), b = fig.querySelector('.pk');
+        fig.classList.toggle('picked', picked);
+        b.setAttribute('aria-pressed', picked ? 'true' : 'false');
+        b.innerHTML = picked ? '&#10003;' : '+';
+        if (!picked) a.dataset.cap = '';
+        if (countEl && count !== undefined) countEl.textContent = count;
+    }
+    function syncLb() {
+        var a = links[idx], on = isPicked(a);
+        pkBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        pkBtn.textContent = on ? '\u2713 Ada di galeri (lepas)' : 'Pilih untuk galeri';
+        capIn.hidden = !on; capIn.value = on ? (a.dataset.cap || '') : ''; msg.textContent = '';
+    }
+    function toggle(a, from) {
+        var on = isPicked(a), note = from === 'lb' ? msg : null;
+        if (note) note.textContent = 'Menyimpan\u2026';
+        send(on ? 'remove' : 'add', a.dataset.f, on ? '' : (a.dataset.cap || '')).then(function (j) {
+            paint(a, !on, j.count);
+            if (links[idx] === a && !lb.hidden) { syncLb(); msg.textContent = on ? 'Dilepas.' : 'Tersimpan.'; }
+        }).catch(function (e) { (note || msg).textContent = e.message; alert(e.message); });
+    }
+    document.querySelectorAll('.pk').forEach(function (b) {
+        b.addEventListener('click', function () { toggle(b.closest('.ph').querySelector('[data-lb]'), 'tile'); });
+    });
+    pkBtn.addEventListener('click', function () { toggle(links[idx], 'lb'); });
+    function saveCap() {
+        var a = links[idx];
+        if (!isPicked(a) || capIn.value === (a.dataset.cap || '')) return;
+        msg.textContent = 'Menyimpan\u2026';
+        send('cap', a.dataset.f, capIn.value).then(function () { a.dataset.cap = capIn.value; msg.textContent = 'Tersimpan.'; })
+            .catch(function (e) { msg.textContent = e.message; });
+    }
+    capIn.addEventListener('change', saveCap);
+    capIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); saveCap(); } });
+    var onlyBtn = document.getElementById('onlyPicked');
+    if (onlyBtn) onlyBtn.addEventListener('click', function () {
+        var on = onlyBtn.getAttribute('aria-pressed') !== 'true';
+        onlyBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        document.body.classList.toggle('only-picked', on);
+    });
     function show(i) {
         idx = (i + links.length) % links.length;
         var a = links[idx];
         img.src = a.href; img.alt = 'Foto pukul ' + a.dataset.t;
         cap.textContent = a.dataset.t + ' WIB \u00b7 ' + a.dataset.n + ' \u00b7 ' + (idx + 1) + ' / ' + links.length;
         dl.href = a.href + '&dl=1';
+        syncLb();
         [idx + 1, idx - 1].forEach(function (n) { new Image().src = links[(n + links.length) % links.length].href; });
     }
     function open(i, from) { opener = from; show(i); lb.hidden = false; document.body.style.overflow = 'hidden'; lb.querySelector('.lb-close').focus(); }
@@ -143,11 +234,12 @@ h1 { margin:0; font-size:1.5rem; color:var(--wine); font-weight:600; letter-spac
     lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
     document.addEventListener('keydown', function (e) {
         if (lb.hidden) return;
+        var typing = e.target && e.target.tagName === 'INPUT';
         if (e.key === 'Escape') close();
-        else if (e.key === 'ArrowRight') show(idx + 1);
-        else if (e.key === 'ArrowLeft') show(idx - 1);
+        else if (e.key === 'ArrowRight' && !typing) show(idx + 1);
+        else if (e.key === 'ArrowLeft' && !typing) show(idx - 1);
         else if (e.key === 'Tab') {
-            var f = Array.prototype.slice.call(lb.querySelectorAll('button, a.lb-dl')), n = f.indexOf(document.activeElement);
+            var f = Array.prototype.slice.call(lb.querySelectorAll('button, a.lb-dl, input:not([hidden])')), n = f.indexOf(document.activeElement);
             e.preventDefault(); f[(n + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
         }
     });
