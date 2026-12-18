@@ -410,7 +410,7 @@
             lbIdx = (i + lbLinks.length) % lbLinks.length;
             lbImg.src = lbLinks[lbIdx].href;
             lbImg.alt = lbLinks[lbIdx].querySelector('img').alt;
-            lbCount.textContent = (lbIdx + 1) + ' / ' + lbLinks.length;
+            lbCount.textContent = (lbIdx + 1) + ' / ' + lbLinks.length + (lbLinks[lbIdx].dataset.time ? ' \u00b7 ' + lbLinks[lbIdx].dataset.time + ' WIB' : '');
             // muat foto sebelah lebih dulu supaya geser terasa mulus
             [lbIdx + 1, lbIdx - 1].forEach(function (n) {
                 new Image().src = lbLinks[(n + lbLinks.length) % lbLinks.length].href;
