@@ -129,7 +129,7 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=47">
+    <link rel="stylesheet" href="assets/css/style.css?v=50">
     <noscript><style>.reveal,.words .w{opacity:1;transform:none;filter:none}body.is-locked{overflow:auto;height:auto}.cover-hint{display:none}</style></noscript>
 </head>
 <body class="<?= $editing ? 'is-editing' : 'is-locked' ?>">
@@ -214,6 +214,8 @@ $pageDesc  = tanggal_id($ev['start']) . ' · ' . $ev['venue'];
     <?php if ($akadPhotos): ?>
     <!-- ============ MOMEN AKAD (setelah hari-H) ============ -->
     <section class="section paper moments" id="momen">
+        <?php $bgPhoto = in_array('akad/03.webp', $akadPhotos, true) ? 'akad/03.webp' : $akadPhotos[0]; ?>
+        <div class="moment-bg" style="background-image:url('<?= e(img_url($bgPhoto)) ?>')" aria-hidden="true"></div>
         <h2 class="script section-script words reveal">Momen Akad</h2>
         <div class="moment-grid">
             <?php foreach ($akadCols as $col): ?>
